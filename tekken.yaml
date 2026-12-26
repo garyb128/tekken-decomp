@@ -82,8 +82,10 @@ segments:
       - [0x60B14, c, code_80070314]   # 0x80070314
       - [0x6496C, c, libgpu] # 0x8007416C, Sony library, shared with galaga/
       - [0x66F60, c, boot]            # 0x80076760, MIPS C 2.11
-      - [0x670F0, c, code_800768F0]   # 0x800768F0
+      - [0x670F0, c, warmboot]        # 0x800768F0
+      - [0x67100, c, code_800768F0]   # 0x80076900
       - [0x6A58C, c, code_80079D8C]   # 0x80079D8C
+      - [0x6CAB0, c, stubs]           # 0x8007C2B0
       - [0x6CAC8, asm, psyq]            # 0x8007C2C8, Sony libraries
       - [0x88738, data, data]     # 0x80097F38
   - [0xA8800]

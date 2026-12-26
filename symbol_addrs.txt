@@ -947,6 +947,7 @@ ReturnToDemoDisc = 0x80076760; // type:func
 RebootDisc = 0x800767A0; // type:func
 WarmBootDisc = 0x800767CC; // type:func
 WarmBoot = 0x800768F0; // type:func
+GetReturnAddress = 0x8007C2B0; // type:func
 DebugPrint = 0x80076900; // type:func
 DebugShowFighterState = 0x80076910; // type:func
 InitCpus = 0x80076BCC; // type:func

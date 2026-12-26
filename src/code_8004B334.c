@@ -1982,7 +1982,7 @@ void InitScratchMatrices() {
 
 typedef struct { s32 v; } Tg;
 typedef struct { s32 flag; s16 m[10]; s32 t[3]; MATRIX w; u8 p44[0xC]; } Qa;
-typedef struct { s32 attribute; Qa *coord2; s32 *tmd; u8 pC[8]; s32 packets[2]; u8 p1C[8]; } Xa;
+typedef struct { s32 attribute; Qa *coord2; s32 *tmd; u8 pC[8]; s32 packets[2]; s32 quadPackets[2]; } Xa;
 typedef struct { u8 p0[0x2C0]; Qa rootCoord; Xa parts[19]; Qa joints[18]; u8 pB5C[0xA0]; s16 screenPos, screenDepth; u8 pC00[0x178]; Xa shadowParts[19]; Tg *shadowStart[2], *shadowEnd[2]; } Act;
 typedef struct { s32 f0; Tg *ot; } Draw;
 extern s16 gVisibleFighters;
@@ -2127,9 +2127,410 @@ void ProjectQuads(GteVec *v, s32 *p, s32 n) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/code_8004B334", DrawFighterPart);
+/* The next two were almost certainly written in assembly. Both are here twice: readable C, which does the same but compiles to
+ * other bytes, and C bent to the original's registers and order, which matches and is what the build uses.
+ * `python3 tools/check_nonmatching.py` runs the readable ones against the original and compares what they write. */
+#ifdef NON_MATCHING
+typedef struct { u8 a, b, c, d; } Face; /* vertex numbers; triangles do not use d */
+typedef struct { u32 tag; u32 color; s32 xy0; u32 uv0; s32 xy1; u32 uv1; s32 xy2; u32 uv2; } FaceFT3;
+typedef struct { u32 tag; u32 color; s32 xy0; u32 uv0; s32 xy1; u32 uv1; s32 xy2; u32 uv2; s32 xy3; u32 uv3; } FaceFT4;
 
-INCLUDE_ASM("asm/nonmatchings/code_8004B334", MakeJointMatrix);
+/* Above 0 when the three screen points turn clockwise, so the face looks at the camera. The chip's NCLIP command. */
+static s32 FaceSide(s32 p0, s32 p1, s32 p2) {
+    s32 x0 = (s16) p0, y0 = p0 >> 16;
+    s32 x1 = (s16) p1, y1 = p1 >> 16;
+    s32 x2 = (s16) p2, y2 = p2 >> 16;
+
+    return x0 * (y1 - y2) + x1 * (y2 - y0) + x2 * (y0 - y1);
+}
+
+/* Puts a packet in front of the list for its depth, which is the average of two opposite corners */
+static void AddFace(Tg *ot, u32 *packet, s32 length, s32 z0, s32 z1) {
+    Tg *slot = &ot[(z0 + z1) >> 1 & 0x3FF];
+
+    *packet = slot->v & 0xFFFFFF | length << 24;
+    slot->v = (s32) packet & 0xFFFFFF;
+}
+
+/* Draws one part of a fighter with the matrix that is in the coprocessor. The packets already have their colours and
+ * textures; this fills in the corners. bias 1 also draws faces seen exactly from the side.
+ * Vertex and face lists start with their count. Screen points and depths go to the scratchpad. */
+void DrawFighterPart(Xa *part, Draw *draw, s32 bias) {
+    s32 *xy = (s32 *) 0x1F800000;
+    u16 *z = (u16 *) 0x1F8002AA;
+    s32 *vertices = (s32 *) part->tmd[0];
+    s32 *faces;
+    Face *f;
+    FaceFT3 *tri;
+    FaceFT4 *quad;
+    s32 n;
+
+    if (vertices[0] <= 0) {
+        return;
+    }
+    ProjectPoints((GteVec *) &vertices[1], xy, (GteZ3 *) z, vertices[0]);
+
+    faces = (s32 *) part->tmd[4];
+    tri = (FaceFT3 *) part->packets[gActiveBuffer];
+    f = (Face *) &faces[1];
+    for (n = faces[0]; n != 0; n--, f++, tri++) {
+        if (FaceSide(xy[f->a], xy[f->b], xy[f->c]) + bias > 0) {
+            tri->xy0 = xy[f->b];
+            tri->xy1 = xy[f->a];
+            tri->xy2 = xy[f->c];
+            AddFace(draw->ot, &tri->tag, 7, z[f->a], z[f->c]);
+        }
+    }
+
+    faces = (s32 *) f;
+    quad = (FaceFT4 *) part->quadPackets[gActiveBuffer];
+    f = (Face *) &faces[1];
+    for (n = faces[0]; n != 0; n--, f++, quad++) {
+        if (FaceSide(xy[f->a], xy[f->b], xy[f->c]) + bias > 0) {
+            quad->xy0 = xy[f->a];
+            quad->xy1 = xy[f->b];
+            quad->xy2 = xy[f->c];
+            quad->xy3 = xy[f->d];
+            AddFace(draw->ot, &quad->tag, 9, z[f->a], z[f->c]);
+        }
+    }
+}
+
+/* Rotation matrix of a joint. Its angles are 0x10000 to a turn, and gSinTable has 4096 steps with the cosine 0x400 on.
+ * MakeRotMatrix makes the same matrix with rows and columns swapped. */
+void MakeJointMatrix(SV *r, s16 *m) {
+    s16 *x = &gSinTable[r->vx >> 4 & 0xFFF];
+    s16 *y = &gSinTable[r->vy >> 4 & 0xFFF];
+    s16 *z = &gSinTable[r->vz >> 4 & 0xFFF];
+    s32 sx = x[0], cx = x[0x400];
+    s32 sy = y[0], cy = y[0x400];
+    s32 sz = z[0], cz = z[0x400];
+    s32 sxsz = sx * sz >> 12, sxcz = sx * cz >> 12;
+    s32 cxsz = cx * sz >> 12, cxcz = cx * cz >> 12;
+
+    m[0] = cy * cz >> 12;
+    m[1] = (sxcz * sy >> 12) - cxsz;
+    m[2] = (cxcz * sy >> 12) + sxsz;
+    m[3] = cy * sz >> 12;
+    m[4] = (sxsz * sy >> 12) + cxcz;
+    m[5] = (cxsz * sy >> 12) - sxcz;
+    m[6] = -sy;
+    m[7] = sx * cy >> 12;
+    m[8] = cx * cy >> 12;
+}
+#else
+/* Single instructions GCC would not choose, and two ways to hold it back. Neither of the last two makes any code. */
+#define cpu_addi(x, y, n) __asm__ volatile("addi %0,%1,%2" : "=r"(x) : "r"(y), "i"(n))
+#define cpu_mult(a, b) __asm__ volatile("mult %0,%1" : : "r"(a), "r"(b))
+#define cpu_mflo(x) __asm__ volatile("mflo %0" : "=r"(x))
+#define KEEP_ORDER() __asm__("")                      /* nothing moves across; keeps branch delay slots empty */
+#define FORGET(x) __asm__("" : "=r"(x) : "0"(x))      /* GCC no longer knows the value */
+
+/* Registers and order are the original's. The versions above say what it does. */
+void DrawFighterPart(Xa *part, Draw *draw, s32 bias) {
+    register s32 *tmd __asm__("$2");
+    register s32 mask __asm__("$2");
+    register s32 part2 __asm__("$3");
+    register s32 tag __asm__("$3");
+    register s32 *vertex __asm__("$4");
+    register s32 count __asm__("$4");
+    register s32 xy __asm__("$5");
+    register s32 d __asm__("$5");
+    register s32 n __asm__("$7");
+    register s32 a __asm__("$8");
+    register s32 b __asm__("$9");
+    register s32 c __asm__("$10");
+    register s32 za __asm__("$11");
+    register s32 zc __asm__("$12");
+    register s32 *tri __asm__("$13");
+    register s32 base __asm__("$14");
+    register s32 *face __asm__("$15");
+    register s32 ot __asm__("$24");
+    register s32 *quad __asm__("$25");
+
+    vertex = (s32 *) part;
+    FORGET(vertex);
+    tmd = ((Xa *) vertex)->tmd;
+    KEEP_ORDER();
+    part2 = (s32) vertex;
+    KEEP_ORDER();
+    ot = (s32) draw->ot;
+    KEEP_ORDER();
+    vertex = (s32 *) tmd[0];
+    KEEP_ORDER();
+    xy = 0x1F800000;
+    KEEP_ORDER();
+    n = *vertex;
+    KEEP_ORDER();
+    if (n <= 0) return;
+    vertex++;
+    cpu_addi(za, xy, 0x2AA);
+    do {
+        gte_ldv3(vertex);
+        vertex += 6;
+        gte_rtpt();
+        gte_swc2(12, 0, xy);
+        gte_swc2(13, 4, xy);
+        gte_swc2(14, 8, xy);
+        gte_mfc2(17, a);
+        gte_mfc2(18, b);
+        gte_mfc2(19, c);
+        a >>= 5;
+        b >>= 5;
+        c >>= 5;
+        ((s16 *) za)[0] = a;
+        ((s16 *) za)[1] = b;
+        ((s16 *) za)[2] = c;
+        cpu_addi(n, n, -3);
+        cpu_addi(za, za, 6);
+        cpu_addi(xy, xy, 12);
+        KEEP_ORDER();
+    } while (n > 0);
+    KEEP_ORDER();
+
+    base = 0x1F800000;
+    FORGET(base);
+    a = gActiveBuffer;
+    KEEP_ORDER();
+    face = (s32 *) tmd[4];
+    a <<= 2;
+    a += part2;
+    KEEP_ORDER();
+    tri = (s32 *) ((Xa *) a)->packets[0];
+    quad = (s32 *) ((Xa *) a)->quadPackets[0];
+    count = *face;
+    KEEP_ORDER();
+    mask = 0xFFFFFF;
+    KEEP_ORDER();
+    face++;
+    KEEP_ORDER();
+    if (count != 0) {
+        tag = 0x7000000;
+        do {
+            a = *face;
+            a <<= 2;
+            b = (u32) a >> 8;
+            c = (u32) a >> 16;
+            a &= 0x3FC;
+            b &= 0x3FC;
+            c &= 0x3FC;
+            za = (u32) a >> 1;
+            zc = (u32) c >> 1;
+            a += base;
+            b += base;
+            c += base;
+            gte_lwc2(12, 0, a);
+            gte_lwc2(13, 0, b);
+            gte_lwc2(14, 0, c);
+            gte_nop();
+            gte_nop();
+            gte_nclip();
+            gte_mfc2(24, n);
+            gte_nop();
+            za += base;
+            zc += base;
+            n += bias;
+            KEEP_ORDER();
+            if (n > 0) {
+                gte_swc2(13, 8, tri);
+                gte_swc2(12, 16, tri);
+                gte_swc2(14, 24, tri);
+                za = *(u16 *) (za + 0x2AA);
+                zc = *(u16 *) (zc + 0x2AA);
+                za += zc;
+                za <<= 1;
+                za &= 0xFFC;
+                za += ot;
+                a = *(s32 *) za;
+                b = (s32) tri & mask;
+                FORGET(b);
+                *(s32 *) za = b;
+                a &= mask;
+                a |= tag;
+                *tri = a;
+            }
+            KEEP_ORDER();
+            count--;
+            cpu_addi(face, face, 4);
+            tri += 8;
+            KEEP_ORDER();
+        } while (count != 0);
+    }
+    count = *face;
+    face++;
+    KEEP_ORDER();
+    if (count != 0) {
+        tag = 0x9000000;
+        do {
+            a = *face;
+            b = (u32) a >> 6;
+            c = (u32) a >> 14;
+            d = (u32) a >> 22;
+            a <<= 2;
+            a &= 0x3FC;
+            b &= 0x3FC;
+            c &= 0x3FC;
+            d &= 0x3FC;
+            za = (u32) a >> 1;
+            zc = (u32) c >> 1;
+            a += base;
+            b += base;
+            c += base;
+            d += base;
+            gte_lwc2(12, 0, a);
+            gte_lwc2(13, 0, b);
+            gte_lwc2(14, 0, c);
+            d = *(s32 *) d;
+            gte_nop();
+            gte_nop();
+            gte_nclip();
+            gte_mfc2(24, n);
+            gte_nop();
+            za += base;
+            zc += base;
+            n += bias;
+            KEEP_ORDER();
+            if (n > 0) {
+                gte_swc2(12, 8, quad);
+                gte_swc2(13, 16, quad);
+                gte_swc2(14, 24, quad);
+                quad[8] = d;
+                za = *(u16 *) (za + 0x2AA);
+                zc = *(u16 *) (zc + 0x2AA);
+                za += zc;
+                za <<= 1;
+                za &= 0xFFC;
+                za += ot;
+                a = *(s32 *) za;
+                b = (s32) quad & mask;
+                FORGET(b);
+                *(s32 *) za = b;
+                a &= mask;
+                a |= tag;
+                *quad = a;
+            }
+            KEEP_ORDER();
+            count--;
+            cpu_addi(face, face, 4);
+            quad += 10;
+            KEEP_ORDER();
+        } while (count != 0);
+    }
+    KEEP_ORDER();
+}
+
+__asm__(".text\n\tnop"); /* unused word between the two */
+
+void MakeJointMatrix(SV *angles, s16 *m) {
+    register s32 x __asm__("$8");
+    register s32 y __asm__("$9");
+    register s32 z __asm__("$10");
+    register s32 sx __asm__("$11");
+    register s32 sy __asm__("$12");
+    register s32 sz __asm__("$13");
+    register s32 sxcz __asm__("$14");
+    register s32 sxsz __asm__("$15");
+    register s32 cxcz __asm__("$24");
+    register s32 cxsz __asm__("$25");
+    register s32 v0 __asm__("$2");
+    register s32 v1 __asm__("$3");
+    register s32 t __asm__("$4");
+
+    x = *(s32 *) angles;
+    y = x >> 16;
+    KEEP_ORDER();
+    z = angles->vz;
+    x = (u32) x >> 3;
+    y = (u32) y >> 3;
+    z = (u32) z >> 3;
+    KEEP_ORDER();
+    t = (s32) gSinTable;
+    x &= 0x1FFE;
+    y &= 0x1FFE;
+    z &= 0x1FFE;
+    x += t;
+    y += t;
+    z += t;
+    sx = *(s16 *) x;
+    sy = *(s16 *) y;
+    sz = *(s16 *) z;
+    x = ((s16 *) x)[0x400];
+    y = ((s16 *) y)[0x400];
+    z = ((s16 *) z)[0x400];
+    gte_mtc2(8, y);
+    gte_mtc2(9, z);
+    gte_mtc2(10, sz);
+    gte_nop();
+    gte_nop();
+    gte_gpf();
+    gte_nop();
+    gte_nop();
+    t = -sy;
+    m[6] = t;
+    gte_mfc2(31, v0);
+    gte_nop();
+    gte_mfc2(9, v0);
+    gte_mfc2(10, v1);
+    m[0] = v0;
+    m[3] = v1;
+    gte_mtc2(8, sx);
+    gte_mtc2(9, z);
+    gte_mtc2(10, sz);
+    gte_mtc2(11, y);
+    gte_nop();
+    gte_nop();
+    gte_gpf();
+    gte_nop();
+    gte_nop();
+    gte_mfc2(31, v0);
+    gte_mfc2(9, sxcz);
+    gte_mfc2(10, sxsz);
+    gte_mfc2(11, t);
+    gte_nop();
+    m[7] = t;
+    gte_mtc2(8, x);
+    gte_mtc2(9, z);
+    gte_mtc2(10, sz);
+    gte_mtc2(11, y);
+    gte_nop();
+    gte_nop();
+    gte_gpf();
+    gte_nop();
+    gte_nop();
+    cpu_mult(sxsz, sy);
+    gte_mfc2(31, v0);
+    gte_mfc2(9, cxcz);
+    gte_mfc2(10, cxsz);
+    gte_mfc2(11, t);
+    gte_nop();
+    m[8] = t;
+    gte_mtc2(8, sy);
+    gte_mtc2(9, cxcz);
+    gte_mtc2(10, cxsz);
+    gte_mtc2(11, sxcz);
+    gte_nop();
+    gte_nop();
+    gte_gpf();
+    gte_nop();
+    gte_nop();
+    cpu_mflo(sx);
+    sx >>= 12;
+    gte_mfc2(31, v0);
+    gte_mfc2(9, x);
+    gte_mfc2(10, y);
+    gte_mfc2(11, z);
+    gte_nop();
+    sy = z - cxsz;
+    sz = sx + cxcz;
+    sx = x + sxsz;
+    z = y - sxcz;
+    m[1] = sy;
+    m[4] = sz;
+    m[2] = sx;
+    m[5] = z;
+    KEEP_ORDER();
+}
+#endif
 
 s32 ReadMotionBits(s32 n) {
     s32 bits = *(s32 *) 0x1F800380;

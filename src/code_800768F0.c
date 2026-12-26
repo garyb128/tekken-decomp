@@ -6,8 +6,6 @@ extern E7 gCpuFoeInfo;
 typedef struct { s32 a, b; u16 c; } E7C;
 extern E7C gCpuSituation;
 
-INCLUDE_ASM("asm/nonmatchings/code_800768F0", WarmBoot);
-
 void DebugPrint(void) {
 }
 

@@ -8,6 +8,8 @@
 #define gte_mtc2(r, x) __asm__ volatile("mtc2 %0,$" #r : : "r"(x))
 #define gte_nop() __asm__ volatile("nop")
 #define gte_rtps() __asm__ volatile("cop2 0x0180001") /* transform one point */
+#define gte_nclip() __asm__ volatile("cop2 0x1400006") /* which way three screen points turn */
+#define gte_gpf() __asm__ volatile("cop2 0x198003D") /* IR1..3 * IR0 >> 12 */
 #define gte_rtpt() __asm__ volatile("cop2 0x0280030") /* transform three points */
 
 #define gte_ldv0(p) { gte_lwc2(0, 0, p); gte_lwc2(1, 4, p); }

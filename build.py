@@ -152,6 +152,7 @@ def main():
     if a == b:
         print(f'OK  {OUT} matches the original ({hashlib.sha1(a).hexdigest()})')
         code = ''.join(open(f).read() for f in glob.glob('src/*.c'))
+        code = re.sub(r'^#ifdef NON_MATCHING$.*?^#else$', '', code, flags=re.M | re.S)
         todo, done = len(re.findall(r'^INCLUDE_ASM', code, re.M)), len(re.findall(r'^(?!static inline|typedef|struct|union|enum)\w[^\n]*\{$', code, re.M))
         return print(f'{done}/{done + todo} game functions in C')
     at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))

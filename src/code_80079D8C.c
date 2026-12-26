@@ -1164,11 +1164,3 @@ s32 GetTrackList(Quad *dst) {
     }
     return n;
 }
-
-INCLUDE_ASM("asm/nonmatchings/code_80079D8C", func_8007C2B0);
-
-void printf(void) {
-}
-
-void __main(void) {
-}

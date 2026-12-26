@@ -4,7 +4,7 @@ Both programs on the disc (SLUS-00006), rebuilt byte for byte:
 
 | Program | What it is | SHA-1 | Game functions in C |
 |---|---|---|---|
-| `TEKKEN.EXE` | The game. `src/` | `7821de6f4ca42d2bc383dea5710573f4e6f9b191` | 725 of 729 |
+| `TEKKEN.EXE` | The game. `src/` | `7821de6f4ca42d2bc383dea5710573f4e6f9b191` | 729 of 729 |
 | `SLUS_000.06` | Boot program: Galaga, playable while Tekken loads. `galaga/` | `0c3e1cdd7926877e3ba0da0ed3c719b1addf4bba` | 60 of 60 |
 
 No game data here. You need your own disc.
@@ -19,7 +19,7 @@ No game data here. You need your own disc.
 
 ## Names
 
-697 of 729 functions and about 845 globals have names. 32 functions and 44 globals are still `func_XXXXXXXX` /
+698 of 729 functions and about 845 globals have names. 31 functions and 44 globals are still `func_XXXXXXXX` /
 `D_XXXXXXXX`: 30 of those functions are empty, and of those globals 20 are tables no C code uses yet and 13 are written but never read.
 
 - Functions are `PascalCase`, globals `gCamelCase`.
@@ -64,6 +64,7 @@ After editing `tekken.yaml` or `symbol_addrs.txt`, run `python3 build.py --split
 | `sweep.py SECONDS FUNC...` | Tries small edits to a near miss (local types, statement order, loop headers). Saves a match; otherwise the best try goes to `FUNC.sweep.txt` |
 | `vary.py FILE.c [SECONDS]` | Tries every mix of the `«a\|b»` choices you write into a C file, keeps the best. `«1:a\|b» ... «1:c\|d»` pick together |
 | `permute.py [SECONDS] [MIN_SCORE] [MAX_SIZE] [JOBS]` | Runs decomp-permuter on near misses |
+| `check_nonmatching.py [CASES]` | Runs the `NON_MATCHING` C and the original code in a small interpreter and compares what they write |
 | `land.py [FUNC...]` | Moves matching drafts into `src/`, retesting every function in the file |
 | `rename.py NAMES.txt [--dry]` | Renames functions and globals everywhere from `ADDRESS Name` lines. Refuses names that are taken |
 | `fields.py LIST.txt [--dry]` | Renames members of structs declared in a source file. Clang tells which struct each use belongs to |
@@ -231,8 +232,12 @@ match, and in the GTE loops, `TestHits`, `ReadCdFile` and `LoadStage` it looks d
   of the file's data. File boundaries here follow from that. They are consistent with the data, but one can still
   be a few functions off, and a `code_*.c` may be more than one original file.
 - A string shared by several functions lives in the first one. Until that one is in C, the others declare it `extern`.
-- 4 functions stay in assembly. `80050064` and `800502DC` use the GTE and were hand-written (`addi`, empty delay
-  slots GCC would fill). `800768F0` and `8007C2B0` are two- and three-instruction stubs.
+- 4 functions were almost certainly hand-written assembly (`addi`, empty delay slots GCC would fill). They are in C and match, but only
+  because that C names the registers and uses inline assembly for single instructions, so it is not what Namco wrote:
+  - `DrawFighterPart` and `MakeJointMatrix`: the logic is C, with inline GTE, `addi` and `mult`/`mflo` instructions. Read the versions
+    under `#ifdef NON_MATCHING` just above them instead. Those are plain C that does the same but compiles to other bytes, so the build
+    leaves them out. `tools/check_nonmatching.py` runs them and the original on random input and compares every byte they write.
+  - `WarmBoot` (`warmboot.c`) and `GetReturnAddress` (`stubs.c`): three and two instructions, C with global register variables.
 - `src/boot.c` is not GCC output. It matches Sony's MIPS C 2.11 at `-O2`, the compiler the PS1 BIOS was built with.
   `build.py` compiles the files in `MIPS_CC` with it and checks their strings against the original.
 
