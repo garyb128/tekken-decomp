@@ -1,0 +1,10 @@
+# From your own disc, or derived from it: never commit
+disc/
+asm/
+assets/
+build/
+scratch/
+# Written by splat
+include/*.inc
+include/include_asm.h
+__pycache__/
