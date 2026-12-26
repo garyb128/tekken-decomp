@@ -9,6 +9,10 @@ Both programs on the disc (SLUS-00006), rebuilt byte for byte:
 
 No game data here. You need your own disc.
 
+**This decompilation was done by AI.** Claude (Anthropic), working in Claude Code under a person's direction, wrote the C, the names, the
+comments, the tools and this README. The build proves that the code compiles to the original bytes. It does not prove that a name or a
+comment is right: those are the AI's reading of the code, so check them before you rely on them.
+
 ## Setup (Ubuntu or WSL, no root)
 
     bash tools/toolchain.sh                      # installs to ~/psx-decomp
@@ -263,6 +267,8 @@ match, and in the GTE loops, `TestHits`, `ReadCdFile` and `LoadStage` it looks d
 - The company logo movie player (`RunIntroMovie`) is complete, but `main` starts past it.
 
 ## Credits
+
+Decompiled by Claude, an AI by Anthropic, with a person directing the work.
 
 Compiler flags and build approach from [rr-decomp](https://github.com/kazuyette/rr-decomp) (MIT). Tools:
 [splat](https://github.com/ethteck/splat), [maspsx](https://github.com/mkst/maspsx),
