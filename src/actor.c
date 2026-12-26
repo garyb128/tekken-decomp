@@ -115,8 +115,8 @@ typedef struct { u8 p0[0x2C0]; Qa rootCoord; Xa parts[19]; Qa joints[18]; u8 pB5
 typedef struct { s16 (*pos)[3]; s16 f4; s16 part[23]; } Kmd;
 extern s16 gPartParents[];
 extern Kmd gSkeletons[];
-extern s32 D_8009E0A4[];
-extern s8 D_800B74E4[];
+extern s32 gParentJoints[];
+extern s8 sEnd[];
 
 void ActInit(Act *p, s32 n) {
     Qa *root = &p->rootCoord;
@@ -139,8 +139,8 @@ void ActInit(Act *p, s32 n) {
         if (gSkeletons[c].part[i] < 0) {
             v = 0x80000000;
         } else {
-            InitTexturedObject(&gFighterModels[n].objects, &x[i], D_8009E0A4[i], gStageShadows[gStage].a, n);
-            InitFlatObject(&gShadowModels[n].objects, &s[i], D_8009E0A4[i], gStageShadows[gStage].b);
+            InitTexturedObject(&gFighterModels[n].objects, &x[i], gParentJoints[i], gStageShadows[gStage].a, n);
+            InitFlatObject(&gShadowModels[n].objects, &s[i], gParentJoints[i], gStageShadows[gStage].b);
             v = 0x40;
         }
         x[i].attribute = v;
@@ -153,7 +153,7 @@ void ActInit(Act *p, s32 n) {
     for (i = 0; i < 2; i++) {
         p->shadowEnd[i] = (s32 *) (GetFlatPacket(i) - 0x18);
     }
-    printf(D_800B74E4, n);
+    printf(sEnd, n);
 }
 
 typedef struct { s16 x, y, w, h; } Rect;
@@ -190,19 +190,19 @@ void LoadFighterTextures(s32 side, s32 n, s32 x, s32 y) {
 }
 
 s32 PlayFighterSe();
-extern s32 D_80015478;
-extern s16 D_8001547A[];
+extern s32 gMotionSes;
+extern s16 gMotionSeNumbers[];
 
 void PlayMotionSe(id, player) s16 id; s16 player; {
-    if (((s16 (*)[2]) &D_80015478)[id][0] != 0xFF) {
-        PlayFighterSe(((s16 (*)[2]) &D_80015478)[id][0], ((s16 (*)[2]) D_8001547A)[id][0], player);
+    if (((s16 (*)[2]) &gMotionSes)[id][0] != 0xFF) {
+        PlayFighterSe(((s16 (*)[2]) &gMotionSes)[id][0], ((s16 (*)[2]) gMotionSeNumbers)[id][0], player);
     }
 }
 
-extern s32 D_80015584;
+extern s32 gFighterVoiceTable;
 
 void PlayFighterVoice(player, character, voice) s16 player; s16 character; s32 voice; {
-    s16 *table = (s16 *) &D_80015584;
+    s16 *table = (s16 *) &gFighterVoiceTable;
     s16 *row = table + character * 10;
 
     PlayFighterSe(6, row[voice & 0xFF], player);
@@ -217,39 +217,39 @@ void PlayKoVoice(player, character) s16 player; s16 character; {
 }
 
 typedef struct { s16 a, b; } Se;
-extern const Se D_800156D8[];
+extern const Se gHitSes[];
 
 void PlayHitSe(c, n) s16 c; u8 n; {
-    if (D_800156D8[n].a != 0xFF) {
-        PlayFighterSe(D_800156D8[n].a, D_800156D8[n].b, c);
+    if (gHitSes[n].a != 0xFF) {
+        PlayFighterSe(gHitSes[n].a, gHitSes[n].b, c);
     }
 }
 
-s32 func_80052594(se) s16 se; {
+s32 ToMetalHitSe(se) s16 se; {
     if (se == 0x10 || se == 0x16 || se == 0x18 || se == 0x19) {
         return 0x1B;
     }
     return se;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/actor", D_80015478);
+INCLUDE_RODATA("asm/nonmatchings/actor", gMotionSes);
 
-INCLUDE_RODATA("asm/nonmatchings/actor", D_80015584);
+INCLUDE_RODATA("asm/nonmatchings/actor", gFighterVoiceTable);
 
-INCLUDE_RODATA("asm/nonmatchings/actor", D_800156D8);
+INCLUDE_RODATA("asm/nonmatchings/actor", gHitSes);
 
-INCLUDE_RODATA("asm/nonmatchings/actor", D_80016158);
+INCLUDE_RODATA("asm/nonmatchings/actor", gLandingSes);
 
-INCLUDE_RODATA("asm/nonmatchings/actor", D_8001617C);
+INCLUDE_RODATA("asm/nonmatchings/actor", gFallSes);
 
 extern u8 gSeBank[];
 extern u8 gCharacters[];
 extern s16 gKoVoicePlayed[2];
-extern s16 *D_8009E9BC[];
-extern s16 *D_8009EB1C[];
+extern s16 *gSoundSequences[];
+extern s16 *gAttackGrunts[];
 extern u16 gFrameCount;
-extern const s16 D_8001617C[];
-extern const s16 D_80016158[];
+extern const s16 gFallSes[];
+extern const s16 gLandingSes[];
 
 void UpdateFighterSounds(Fighter *me, Fighter *foe) {
     s16 i;
@@ -345,7 +345,7 @@ void UpdateFighterSounds(Fighter *me, Fighter *foe) {
     if (me->soundSeq != -1 && IsMatchEndCamera() == 0) {
         pos = me->soundPos;
         me->soundTime += me->playDir;
-        seq = D_8009E9BC[me->soundSeq];
+        seq = gSoundSequences[me->soundSeq];
     loop:
             if (seq[pos] == 0 || me->wasHit != 0) {
                 me->soundSeq = -1;
@@ -368,7 +368,7 @@ void UpdateFighterSounds(Fighter *me, Fighter *foe) {
                         break;
                     case 2:
                         if (oid == 3) {
-                            PlayHitSe((who + 1) & 1, (s16) func_80052594(seq[pos + 2]), bank);
+                            PlayHitSe((who + 1) & 1, (s16) ToMetalHitSe(seq[pos + 2]), bank);
                             bank = (bank + 1) & 1;
                         } else {
                             PlayHitSe(who, seq[pos + 2], bank);
@@ -383,7 +383,7 @@ void UpdateFighterSounds(Fighter *me, Fighter *foe) {
                         break;
                     case 4:
                         if (id == 3) {
-                            PlayHitSe(who, (s16) func_80052594(seq[pos + 2]), bank);
+                            PlayHitSe(who, (s16) ToMetalHitSe(seq[pos + 2]), bank);
                             bank = (bank + 1) & 1;
                         } else {
                             PlayHitSe((who + 1) & 1, seq[pos + 2], bank);
@@ -406,7 +406,7 @@ void UpdateFighterSounds(Fighter *me, Fighter *foe) {
                         break;
                     case 8:
                         if (oid == 3) {
-                            PlayHitSe((who + 1) & 1, (s16) func_80052594(seq[pos + 2]), bank);
+                            PlayHitSe((who + 1) & 1, (s16) ToMetalHitSe(seq[pos + 2]), bank);
                             bank = (bank + 1) & 1;
                         } else {
                             PlayHitSe((who + 1) & 1, seq[pos + 2], bank);
@@ -429,7 +429,7 @@ void UpdateFighterSounds(Fighter *me, Fighter *foe) {
             me->soundPos = pos;
     } else {
         if (f20 == 0 && me->damage != 0 && me->isThrowing == 0 && me->frame == 1 && (gFrameCount & 1)) {
-            t = D_8009EB1C[id];
+            t = gAttackGrunts[id];
             PlayFighterSe(6, t[(s16) (t[0] * (rand() & 0xFF) >> 8) + 1], who);
         }
         if (f28 == 0 && gKoVoicePlayed[who] == 0 && foe->hasHit != 0 && !(foe->attackFlags & me->guardFlags) && (gFrameCount & 3)) {
@@ -449,13 +449,13 @@ void UpdateFighterSounds(Fighter *me, Fighter *foe) {
         if (me->hasFallen != 0) {
             {
             s32 b = bank;
-            PlayHitSe(who, D_8001617C[id], b);
+            PlayHitSe(who, gFallSes[id], b);
             bank = !b;
             }
-        } else if (me->hasLanded != 0 && func_80052EA0(me) != 0) {
+        } else if (me->hasLanded != 0 && NeedsLandingSe(me) != 0) {
             {
             s32 b = bank;
-            PlayHitSe(who, D_80016158[id], b);
+            PlayHitSe(who, gLandingSes[id], b);
             bank = !b;
             }
         }
@@ -464,7 +464,7 @@ end:
     gSeBank[who] = bank;
 }
 
-s32 func_80052EA0(s32 p) {
+s32 NeedsLandingSe(s32 p) {
     s32 i;
 
     for (i = 0; i < 3; i++) {

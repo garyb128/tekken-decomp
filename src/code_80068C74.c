@@ -5,9 +5,9 @@ extern u16 gScreenY;
 extern u8 *gPrimPtr;
 extern u32 *gOverlayOt;
 extern u8 gCharListCount;
-extern const u8 D_8001A994[];
+extern const u8 gCharListSpacing[];
 extern u8 gCharList[];
-extern u8 D_800E5A3A[][8];
+extern u8 gSelectCursorItems[][8];
 extern s32 gCharacterNames;
 
 void DrawCharList(s32 side) {
@@ -21,23 +21,23 @@ void DrawCharList(s32 side) {
     if (side == 0) {
         x = 0x10;
     }
-    h = D_8001A994[gCharListCount];
+    h = gCharListSpacing[gCharListCount];
     y = 0x24;
     for (i = 0; i < gCharListCount; i++) {
         k = gCharList[i];
         c = 4;
-        if (D_800E5A3A[side][0] == i) {
+        if (gSelectCursorItems[side][0] == i) {
             c = 6;
         }
         jprint2(((s32 *) &gCharacterNames)[k], 0, c, x, y);
         y += h;
     }
     do {
-    i = D_800E5A3A[side][0];
+    i = gSelectCursorItems[side][0];
     } while (0);
     p = (TILE *) gPrimPtr;
     ot = gOverlayOt;
-    y = gScreenY + (i * D_8001A994[gCharListCount] + 0x23);
+    y = gScreenY + (i * gCharListSpacing[gCharListCount] + 0x23);
     x -= 8;
     p->x0 = x;
     setlen(p, 3);
@@ -55,10 +55,10 @@ void DrawCharList(s32 side) {
 
 s32 jprint();
 extern s32 gCharacterNames;
-extern u16 D_800B75E0[];
+extern u16 gCharListNameX[];
 
 void DrawCharListName(s32 side, s32 character) {
-    jprint(((s32 *) &gCharacterNames)[character], 1, 0, D_800B75E0[side], 0x64);
+    jprint(((s32 *) &gCharacterNames)[character], 1, 0, gCharListNameX[side], 0x64);
 }
 
 extern u16 gPadHeld[];
@@ -104,7 +104,7 @@ s32 RestoreBgmVolume();
 extern u16 gContinueState;
 extern u16 gContinueTimer;
 extern u8 gContinueSeconds;
-extern u8 D_800B7E5C;
+extern u8 gContinueTick;
 
 void StartContinue(void) {
     PlaySystemSe(3, 0x15);
@@ -112,10 +112,10 @@ void StartContinue(void) {
     gContinueTimer = 0x328;
     gContinueState = 0;
     gContinueSeconds = 9;
-    D_800B7E5C = 0;
+    gContinueTick = 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80068C74", D_8001A994);
+INCLUDE_RODATA("asm/nonmatchings/code_80068C74", gCharListSpacing);
 
 extern u16 gPlayerJoined[];
 extern u16 gCreditsUsed[];
@@ -161,8 +161,8 @@ s32 UpdateContinue(s32 n, s32 m) {
         gContinueTimer--;
         t = gContinueTimer + 90;
         gContinueSeconds = t / 90;
-        D_800B7E5C = t % 90;
-        if (gContinueSeconds < 9 && D_800B7E5C == 89) {
+        gContinueTick = t % 90;
+        if (gContinueSeconds < 9 && gContinueTick == 89) {
             PlaySystemSe(3, gContinueSeconds - 1);
         }
         break;
@@ -179,7 +179,7 @@ s32 UpdateContinue(s32 n, s32 m) {
     return 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80068C74", D_8001A9BC);
+INCLUDE_RODATA("asm/nonmatchings/code_80068C74", sGameOver);
 
 extern Fighter gFighters[2];
 extern u16 gFrameCount;
@@ -195,12 +195,12 @@ extern u8 gStageCounter;
 extern u8 gSelectDone;
 extern u8 gContinueActive;
 extern u8 gHudHidden;
-extern u8 D_800B7E64;
+extern u8 gCpuCostume;
 extern u8 gArcadeStage;
 extern u8 gVersusMode;
 extern u8 gCostumes[];
 extern u8 gIsCpu[2];
-extern u8 D_8012737C;
+extern u8 gArcadeCpuLevel;
 extern u8 gWinnerSide;
 extern u8 gLoserSide;
 extern u8 gMatchOver;
@@ -209,8 +209,8 @@ extern u8 gStageOrder[];
 extern s32 gMatchTime;
 extern s32 gSavedMatchTime;
 extern s32 gTotalTime;
-extern s32 D_800EDE00;
-extern char D_8001A9BC[];
+extern s32 gChallengerJoined;
+extern char sGameOver[];
 
 s32 UpdateFightMode(void) {
     s32 i, id;
@@ -234,7 +234,7 @@ s32 UpdateFightMode(void) {
         gContinueActive = 0;
         gDemoMode = 0;
         gHudHidden = 0;
-        D_800B7E64 = 0;
+        gCpuCostume = 0;
         gCharacterChosen[1] = 0;
         gCharacterChosen[0] = 0;
         ForgetLoadedStage();
@@ -270,7 +270,7 @@ s32 UpdateFightMode(void) {
                     id = gCharacters[1];
                 }
                 SetupArcadeOpponents(id);
-                D_800B7E64 = func_8006A520();
+                gCpuCostume = UseAltCostumes();
             }
             gSelectDone = 1;
             LoadTextureSet(3);
@@ -288,7 +288,7 @@ s32 UpdateFightMode(void) {
         } else {
             gStage = gStageOrder[gStageCounter];
         }
-        D_8012737C = GetCpuLevel(gArcadeStage);
+        gArcadeCpuLevel = GetCpuLevel(gArcadeStage);
         for (i = 0; i < 2; i++) {
             if (gPlayerJoined[i] == 0) {
                 s16 k = GetArcadeOpponent(gArcadeStage);
@@ -298,7 +298,7 @@ s32 UpdateFightMode(void) {
                     gIsCpu[i] = 1;
                 } else {
                     gCharacters[i] = k;
-                    gCostumes[i] = D_800B7E64;
+                    gCostumes[i] = gCpuCostume;
                     gIsCpu[i] = 1;
                 }
                 AssignCostume(i);
@@ -334,7 +334,7 @@ s32 UpdateFightMode(void) {
             gModeTimer = 0;
             gHudHidden = 1;
             gJoinLocked = 1;
-            D_800EDE00 = 1;
+            gChallengerJoined = 1;
             gModeStep = 11;
             gStageCounter = (gStageCounter + 1) % 11;
         } else if (UpdateRound() >= 7) {
@@ -418,7 +418,7 @@ s32 UpdateFightMode(void) {
         FadeOutBgm(0x5A);
         gModeStep = 10;
     case 10:
-        jprint(D_8001A9BC, 2, 0x54, 0x64, 2);
+        jprint(sGameOver, 2, 0x54, 0x64, 2);
         UpdateRound();
         if (++gModeTimer > 120) {
             gGameMode = 3;
@@ -507,7 +507,7 @@ s32 UpdateFightMode(void) {
 }
 
 extern u8 gHandicap[2];
-extern u16 D_800B75E6;
+extern u16 gDemoCount;
 
 s32 UpdateDemoMode(void) {
     s32 a, b, c; s32 n;
@@ -535,8 +535,8 @@ s32 UpdateDemoMode(void) {
         n = (gFrameCount & 0xFFFU) % 7;
         (*(s16 *) &gPlayerMask) = 0;
         gStage = gStageOrder[gStageCounter];
-        D_800B75E6 = (D_800B75E6 + 1) & 0xFFF;
-        a = D_800B75E6 % 8;
+        gDemoCount = (gDemoCount + 1) & 0xFFF;
+        a = gDemoCount % 8;
         c = a + 1;
         b = (n + c) % 8;
         a = GetPadCharacter(gPadHeld[0], a);
@@ -562,7 +562,7 @@ s32 UpdateDemoMode(void) {
         }
         break;
     case 2:
-        jprint((s8 *) &D_8001A9BC, 1, 0x96, 0x78, 2);
+        jprint((s8 *) &sGameOver, 1, 0x96, 0x78, 2);
         if (UpdateRound() >= 3) {
             gGameMode = 3;
             gModeStep = 0;
@@ -632,7 +632,7 @@ extern u8 gCharacters[];
 extern u8 gCostumes[];
 extern u16 gPlayerJoined[];
 
-s32 func_8006A520(void) {
+s32 UseAltCostumes(void) {
     s32 r = 0;
     s32 cleared = gClearedCharacters;
     s32 i;
@@ -659,8 +659,8 @@ void DrawVersusScreen(void) {
 
 typedef struct { u8 r, g, b; } Rgb;
 extern const s16 D_8001AADC[];
-extern const Rgb D_8001AAC0[];
-extern const u8 D_8001AACC[][4];
+extern const Rgb gVersusBgColors[];
+extern const u8 gVersusBgCorners[][4];
 
 void DrawVersusBackground(s32 n) {
     const s16 *q = D_8001AADC;
@@ -681,23 +681,23 @@ void DrawVersusBackground(s32 n) {
     for (i = 0; i < 4; i++, p++) {
         setlen(p, 8);
         p->code = 0x38;
-        c = D_8001AACC[i][0];
-        k = &D_8001AAC0[c];
+        c = gVersusBgCorners[i][0];
+        k = &gVersusBgColors[c];
         p->r0 = k->r;
         p->g0 = k->g;
         p->b0 = k->b;
-        c = D_8001AACC[i][1];
-        k = &D_8001AAC0[c];
+        c = gVersusBgCorners[i][1];
+        k = &gVersusBgColors[c];
         p->r1 = k->r;
         p->g1 = k->g;
         p->b1 = k->b;
-        c = D_8001AACC[i][2];
-        k = &D_8001AAC0[c];
+        c = gVersusBgCorners[i][2];
+        k = &gVersusBgColors[c];
         p->r2 = k->r;
         p->g2 = k->g;
         p->b2 = k->b;
-        c = D_8001AACC[i][3];
-        k = &D_8001AAC0[c];
+        c = gVersusBgCorners[i][3];
+        k = &gVersusBgColors[c];
         p->r3 = k->r;
         p->g3 = k->g;
         p->b3 = k->b;
@@ -718,9 +718,9 @@ void DrawVersusBackground(s32 n) {
     gPrimPtr = (u8 *) p;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80068C74", D_8001AAC0);
+INCLUDE_RODATA("asm/nonmatchings/code_80068C74", gVersusBgColors);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80068C74", D_8001AACC);
+INCLUDE_RODATA("asm/nonmatchings/code_80068C74", gVersusBgCorners);
 
 INCLUDE_RODATA("asm/nonmatchings/code_80068C74", D_8001AADC);
 
@@ -790,13 +790,13 @@ extern u8 gCostumes[];
 extern u8 gCostume2;
 
 void ForgetStageOnRematch(void) {
-    if ((gCharacters[0] == M2C_FIELD(&gLastCharacters, u8 *, 0)) && (gCostumes[0] == M2C_FIELD(&gLastCostumes, u8 *, 0)) && (gCharacter2 == M2C_FIELD(&gLastCharacters, u8 *, 1)) && (gCostume2 == M2C_FIELD(&gLastCostumes, u8 *, 1))) {
+    if ((gCharacters[0] == ((u8 *) &gLastCharacters)[0]) && (gCostumes[0] == ((u8 *) &gLastCostumes)[0]) && (gCharacter2 == ((u8 *) &gLastCharacters)[1]) && (gCostume2 == ((u8 *) &gLastCostumes)[1])) {
         ForgetLoadedStage();
     }
-    M2C_FIELD(&gLastCharacters, u8 *, 0) = gCharacters[0];
-    M2C_FIELD(&gLastCostumes, u8 *, 0) = gCostumes[0];
-    M2C_FIELD(&gLastCharacters, u8 *, 1) = gCharacter2;
-    M2C_FIELD(&gLastCostumes, u8 *, 1) = gCostume2;
+    ((u8 *) &gLastCharacters)[0] = gCharacters[0];
+    ((u8 *) &gLastCostumes)[0] = gCostumes[0];
+    ((u8 *) &gLastCharacters)[1] = gCharacter2;
+    ((u8 *) &gLastCostumes)[1] = gCostume2;
 }
 
 extern s32 gCreditsTextureSet;

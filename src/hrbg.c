@@ -31,10 +31,10 @@ extern Rgb4 gBgFadeGroundFrom;
 extern Rgb4 gBgFadeGroundTo;
 extern s16 D_800B7BF4;
 extern s16 gBgFadeShift;
-extern Rgb4 D_800B7508;
-extern Rgb4 D_800B750C;
-extern Rgb4 D_800B7510;
-extern Rgb4 D_800B7514;
+extern Rgb4 gBgInitSkyColor;
+extern Rgb4 gBgInitHorizonColor;
+extern Rgb4 gBgInitGroundFrom;
+extern Rgb4 gBgInitGroundTo;
 extern TILE gBgSkyTiles[];
 extern POLY_G4 gBgSkyGradients[];
 extern POLY_G4 gBgGroundGradients[];
@@ -152,10 +152,10 @@ s32 InitBackground(void) {
     case 0:
         return 0;
     case 1: {
-        ca = D_800B7508;
-        cb = D_800B750C;
-        cc = D_800B7510;
-        cd = D_800B7514;
+        ca = gBgInitSkyColor;
+        cb = gBgInitHorizonColor;
+        cc = gBgInitGroundFrom;
+        cd = gBgInitGroundTo;
         gBgFadeTime = 0;
         gBgFadeLength = 1800;
         gBgFadeSkyColor = ca;
@@ -191,7 +191,7 @@ extern s16 gCameraPitchSin, gCameraPitchCos;
 extern s16 gBgSwayAngle;
 extern s16 gScreenY;
 extern s32 gActiveBuffer;
-extern TILE D_800DAF30[];
+extern TILE gBackgroundTiles[];
 s32 GetCameraPitch();
 s32 IsRoundCamera();
 void DrawSnow();
@@ -360,8 +360,8 @@ void DrawBackgroundLayers(void) {
         if (h > gBgGroundHeight) {
             h = gBgGroundHeight;
         }
-        D_800DAF30[gActiveBuffer].y0 = y + gScreenY;
-        D_800DAF30[gActiveBuffer].h = h;
+        gBackgroundTiles[gActiveBuffer].y0 = y + gScreenY;
+        gBackgroundTiles[gActiveBuffer].h = h;
         q = &gBgGroundGradients[gActiveBuffer];
         gBgGroundGradients[gActiveBuffer].y0 = q->y1 = y + gScreenY;
         gBgGroundGradients[gActiveBuffer].y2 = q->y3 = h + (y + gScreenY);

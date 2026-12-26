@@ -13,9 +13,9 @@ INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", D_8001DED4);
 
 INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", gStageTracks);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", D_8001DFBC);
+INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", gBgmTrackSets);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", D_8001E030);
+INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdReady);
 
 typedef struct { s32 name, path, state; Loc pos; u32 size; u8 rest[16]; } Cpx;
 extern u32 gCdMode;
@@ -158,11 +158,8 @@ void StopMovieAudio(void) {
     s32 data[2];
     if (gCdMode == 5)
     {
-        loop_2:
-        if (StGetNext(data, header) == 0)
-        {
+        while (StGetNext(data, header) == 0) {
             StFreeRing(data[0]);
-            goto loop_2;
         }
 
         ((s8 *) volume)[0] = 0;
@@ -184,14 +181,14 @@ void StopMovieAudio(void) {
 }
 
 typedef struct { Loc pos; u32 size; u8 name[16]; } File;
-extern s32 D_800B78B0;
+extern s32 sLine;
 extern s32 gCdPath;
-extern s32 D_8001E1C4;
-extern s32 D_8001E1E0;
-extern s32 D_8001E1F4;
-extern s32 D_8001E208;
-extern s32 D_8001E21C;
-extern s32 D_8001E22C;
+extern s32 sCdFilePos;
+extern s32 sCdFileSize;
+extern s32 sCdSeekFailed;
+extern s32 sCdReadFailed;
+extern s32 sCdReadError;
+extern s32 sCdReadComplete;
 
 s32 ReadFileByName(s32 name, s32 dst) {
     File f;
@@ -199,60 +196,60 @@ s32 ReadFileByName(s32 name, s32 dst) {
     s32 left;
 
     StopMovieAudio();
-    printf(&D_800B78B0, name);
+    printf(&sLine, name);
     MakeCdPath(name, &gCdPath);
-    printf(&D_800B78B0, &gCdPath);
+    printf(&sLine, &gCdPath);
     MuteCd();
     if (CdSearchFile(&f, &gCdPath) == 0) {
         printf("[%s] not found.\n", &gCdPath);
         exit(1);
     }
     func_80086EB8(0);
-    printf(&D_8001E1C4, f.name, f.pos.min, f.pos.sec, f.pos.sect);
-    printf(&D_8001E1E0, f.size, dst);
+    printf(&sCdFilePos, f.name, f.pos.min, f.pos.sec, f.pos.sect);
+    printf(&sCdFileSize, f.size, dst);
     param[0] = 0x80;
     CdControl(14, param, 0);
     if (CdControl(2, &f.pos, 0) == 0) {
-        printf(&D_8001E1F4);
+        printf(&sCdSeekFailed);
         exit(1);
     }
     gCdMode = 2;
     if (CdRead((f.size + 0x7FF) >> 11, dst, 0x80) == 0) {
-        printf(&D_8001E208);
+        printf(&sCdReadFailed);
         exit(1);
     }
     while ((left = CdReadSync(1, 0)) > 0) {
         VSync(0);
     }
     if (left < 0) {
-        printf(&D_8001E21C);
+        printf(&sCdReadError);
         exit(1);
     }
-    printf(&D_8001E22C);
+    printf(&sCdReadComplete);
     gCdMode = 0;
     return f.size;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", D_8001E1C4);
+INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdFilePos);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", D_8001E1E0);
+INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdFileSize);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", D_8001E1F4);
+INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdSeekFailed);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", D_8001E208);
+INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdReadFailed);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", D_8001E21C);
+INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdReadError);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", D_8001E22C);
+INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdReadComplete);
 
 void StopBgm();
 s32 CdControl();
 s32 CdReadSync();
 s32 CdRead();
-extern s32 D_8001E1C4;
-extern s32 D_8001E1E0;
-extern s32 D_8001E21C;
-extern s32 D_8001E22C;
+extern s32 sCdFilePos;
+extern s32 sCdFileSize;
+extern s32 sCdReadError;
+extern s32 sCdReadComplete;
 
 typedef struct { u8 pos[4]; s32 size; char name[16]; } CdFile;
 
@@ -264,8 +261,8 @@ s32 ReadCdFile(CdFile *file, int dst) {
     ((s32 (*)()) MuteCd)();
     ((s32 (*)()) StopMovieAudio)();
     ((s32 (*)()) StopBgm)();
-    ((s32 (*)()) printf)(&D_8001E1C4, file->name, file->pos[0], file->pos[1], file->pos[2]);
-    ((s32 (*)()) printf)(&D_8001E1E0, file->size, dst);
+    ((s32 (*)()) printf)(&sCdFilePos, file->name, file->pos[0], file->pos[1], file->pos[2]);
+    ((s32 (*)()) printf)(&sCdFileSize, file->size, dst);
 retry:
     *(u8 *) mode = 0x80;
     while (CdControl(0xE, mode, 0) == 0) {
@@ -284,10 +281,10 @@ retry:
     } while (result > 0);
     gCdMode = 0;
     if (result < 0) {
-        ((s32 (*)()) printf)(&D_8001E21C);
+        ((s32 (*)()) printf)(&sCdReadError);
         goto retry;
     }
-    ((s32 (*)()) printf)(&D_8001E22C);
+    ((s32 (*)()) printf)(&sCdReadComplete);
     return file->size;
 }
 
@@ -415,7 +412,7 @@ s32 PlayStageBgm(u32 stage) {
     return PlayBgm(tracks[stage], 1);
 }
 
-extern u8 D_8001DFBB[];
+extern u8 gSelectTracks[];
 
 s32 PlaySelectBgm(void) {
     s32 track;
@@ -424,18 +421,18 @@ s32 PlaySelectBgm(void) {
         return 1;
     }
     track = gBgmOption != 0 ? 14 : 0;
-    return PlayBgm(D_8001DFBB[track], 1);
+    return PlayBgm(gSelectTracks[track], 1);
 }
 
 typedef struct { u8 a, b; } Vol;
-extern const Vol D_8001DFBC[];
+extern const Vol gBgmTrackSets[];
 
 void PlayCreditsBgm(void) {
-    PlayBgm(D_8001DFBC[gBgmOption ? 7 : 0].a, 0);
+    PlayBgm(gBgmTrackSets[gBgmOption ? 7 : 0].a, 0);
 }
 
 void PlayNameEntryBgm(void) {
-    PlayBgm(D_8001DFBC[gBgmOption ? 7 : 0].b, 0);
+    PlayBgm(gBgmTrackSets[gBgmOption ? 7 : 0].b, 0);
 }
 
 s32 OpenMovie();
@@ -499,7 +496,7 @@ void CopyCdFileInfo();
 typedef struct { u8 b[0x18]; } CdFileInfo;
 typedef struct { s32 known; CdFileInfo info; u8 p1C[8]; } CpxFile;
 extern CdFileInfo gCpxFileInfo[];
-extern CpxFile D_800A30E0[];
+extern CpxFile gCpxFileTable[];
 
 
 
@@ -508,8 +505,8 @@ void InitCpxFiles(void) {
     s32 i;
 
     for (i = 0; i < 35; i++) {
-        ((s32 (*)()) CopyCdFileInfo)(&gCpxFileInfo[i], &D_800A30E0[i].info);
-        D_800A30E0[i].known = 1;
+        ((s32 (*)()) CopyCdFileInfo)(&gCpxFileInfo[i], &gCpxFileTable[i].info);
+        gCpxFileTable[i].known = 1;
     }
 }
 
@@ -598,13 +595,13 @@ s32 DecDCTReset();
 typedef struct { u8 b[0x18]; } MovieFileInfo;
 extern MovieFileInfo gMovieFileInfo[];
 
-extern s32 D_800B800C;
+extern s32 gNextMovie;
 
 void InitMovies(void) {
     s32 i;
 
     DecDCTReset(0);
-    D_800B800C = -1;
+    gNextMovie = -1;
     for (i = 0; i < 12; i++) {
         ((s32 (*)()) CopyCdFileInfo)(&gMovieFileInfo[i], gMovies[i].pos);
         gMovies[i].found = 1;
@@ -612,14 +609,14 @@ void InitMovies(void) {
     gMovieResult = 0;
 }
 
-extern s32 D_800B8028;
+extern s32 gMovieVlcBuffer;
 extern s32 gMovieRing;
 extern s32 gMovieRingSize;
 extern s32 gMovieImage;
 
 void SetMovieBuffers(s32 vlc0, s32 vlc1, s32 image, s32 ring, s32 ringSize) {
     gVlcBuffers[0] = vlc0;
-    D_800B8028 = vlc1;
+    gMovieVlcBuffer = vlc1;
     gMovieImage = image;
     gMovieRing = ring;
     gMovieRingSize = ringSize;
@@ -715,12 +712,12 @@ s32 RunMovie(void) {
             PutDispEnv(&((DispEnv *) &gMovieDispEnvs)[n]);
             PutDrawEnv(&((DrawEnv *) &gMovieDrawEnvs)[n]);
             if (gMovie->frames < gMovieFrame) {
-                D_800B800C = gMovie->next;
+                gNextMovie = gMovie->next;
                 ret = 1;
                 break;
             }
             if (IsMovieSkipped(gMovie) != 0 && gMovieFrame < gMovie->frames - 4) {
-                D_800B800C = -1;
+                gNextMovie = -1;
                 ret = -1;
                 break;
             }
@@ -728,7 +725,7 @@ s32 RunMovie(void) {
     }
     func_8007B6E4();
     gCdMode = 5;
-    if (ret < 0 || D_800B800C <= 0) {
+    if (ret < 0 || gNextMovie <= 0) {
         StopMovieAudio();
     }
     r.x = 0;
@@ -775,8 +772,8 @@ void StartMovieRead(void) {
     } while (CdRead2(0x1C0) == 0);
 }
 
-extern u32 D_800B78A8;
-extern u32 D_800B78AC;
+extern u32 gMovieDecodedFrame;
+extern u32 gMovieReadyFrame;
 
 s32 DecodeMovieFrame(void) {
     s32 n = 0x800000;
@@ -793,17 +790,20 @@ s32 DecodeMovieFrame(void) {
     gMovieDecoder.img = gMovieDecoder.img ? 0 : 1;
     DecDCTvlc(next, gVlcBuffers[gMovieDecoder.img]);
     StFreeRing(next);
-    if (D_800B78A8 < D_800B78AC) {
-        D_800B78A8 = D_800B78AC;
+    if (gMovieDecodedFrame < gMovieReadyFrame) {
+        gMovieDecodedFrame = gMovieReadyFrame;
     }
     return 0;
 }
 
 extern s32 gMovieFrame, gMovieWidth, gMovieHeight, gMovieStreamState;
 
+/* PsyQ StHEADER: the header of a movie sector */
+typedef struct { u16 id, type, secCount, nSectors; u32 frameCount, frameSize; u16 width, height; u32 headm, headv; } StHEADER;
+
 s32 *NextMovieFrame(void) {
     s32 *head;
-    void *info;
+    StHEADER *info;
     s32 n = 0x800000;
 
     while (StGetNext(&head, &info) != 0) {
@@ -811,8 +811,8 @@ s32 *NextMovieFrame(void) {
             return 0;
         }
     }
-    gMovieFrame = M2C_FIELD(info, s32 *, 8);
-    if (head[0] != M2C_FIELD(info, s32 *, 0x14) || head[1] != M2C_FIELD(info, s32 *, 0x18) || gMovieWidth != M2C_FIELD(info, u16 *, 0x10) || gMovieHeight != M2C_FIELD(info, u16 *, 0x12)) {
+    gMovieFrame = info->frameCount;
+    if (head[0] != info->headm || head[1] != info->headv || gMovieWidth != info->width || gMovieHeight != info->height) {
         gMovieStreamState = 3;
         return 0;
     }
@@ -885,23 +885,23 @@ void InitBgm(void) {
     }
 }
 
-extern s32 D_800EBDC0;
-extern s32 D_80122B80;
-extern s32 D_80125A2C;
-extern s32 D_801263F0;
-extern s32 D_801273F4;
-extern s32 D_80140000;
-extern s32 D_80140004;
-extern s32 D_80140008;
-extern s32 D_8014000C;
-extern s32 D_80140010;
+extern s32 gBootValue4;
+extern s32 gBootValue0;
+extern s32 gBootValue1;
+extern s32 gBootValue3;
+extern s32 gBootValue2;
+extern s32 gBootResult0;
+extern s32 gBootResult1;
+extern s32 gBootResult2;
+extern s32 gBootResult3;
+extern s32 gBootResult4;
 
-void func_8007BA40(void) {
-    D_80122B80 = D_80140000;
-    D_80125A2C = D_80140004;
-    D_801273F4 = D_80140008;
-    D_801263F0 = D_8014000C;
-    D_800EBDC0 = D_80140010;
+void CopyBootResult(void) {
+    gBootValue0 = gBootResult0;
+    gBootValue1 = gBootResult1;
+    gBootValue2 = gBootResult2;
+    gBootValue3 = gBootResult3;
+    gBootValue4 = gBootResult4;
 }
 
 extern s32 D_800B8004;
@@ -987,9 +987,9 @@ void UpdateMovieAudio(void) {
     s32 data[2];
     s32 i;
 
-    if (--D_800B800C < 0) {
+    if (--gNextMovie < 0) {
         StopMovieAudio();
-        D_800B800C = -1;
+        gNextMovie = -1;
         return;
     }
     for (i = 0; StGetNext(data, header) == 0; i++) {
@@ -1001,58 +1001,53 @@ void UpdateMovieAudio(void) {
 }
 
 s32 CdSyncCallback();
-extern s8 D_80122B70;
-extern s32 D_80126EF8;
-extern s32 D_80126EFC;
+extern s8 gCdSyncStatus;
+extern s32 gCdSyncResult;
+extern s32 gCdSyncResult1;
 
-void func_8007BDDC(state, words) s8 state; void *words; {
-    s32 result;
-    s32 result2;
-
-    D_80122B70 = state;
-    result = M2C_FIELD(words, s32 *, 0);
-    result2 = M2C_FIELD(words, s32 *, 4);
-    D_80126EF8 = result;
-    D_80126EFC = result2;
+void CdSyncDone(state, words) s8 state; s32 *words; {
+    gCdSyncStatus = state;
+    gCdSyncResult = words[0];
+    gCdSyncResult1 = words[1];
     CdSyncCallback(0);
 }
 
-extern s32 D_800B78B4;
+extern s32 gCdSilence;
 extern s32 gCdFading;
 extern s32 gCdFadeFrames;
 extern s32 gCdFadeLeft;
-extern u8 D_800B80BD;
-extern u8 D_800B80BE;
-extern u8 D_800B80BF;
+extern u8 gCdVolume1;
+extern u8 gCdVolume2;
+extern u8 gCdVolume3;
 extern u8 gCdFadeFrom;
-extern u8 D_800B80C5;
-extern u8 D_800B80C6;
-extern u8 D_800B80C7;
+extern u8 gCdFadeFrom1;
+extern u8 gCdFadeFrom2;
+extern u8 gCdFadeFrom3;
 extern u8 gCdFadeTo;
-extern u8 D_800B80CD;
-extern u8 D_800B80CE;
-extern u8 D_800B80CF;
+extern u8 gCdFadeTo1;
+extern u8 gCdFadeTo2;
+extern u8 gCdFadeTo3;
 
 void FadeCdVolume(u8 *from, u8 *to, s32 frames) {
     if (from == NULL) {
-        from = (u8 *) &D_800B78B4;
+        from = (u8 *) &gCdSilence;
     }
     if (to == NULL) {
-        to = (u8 *) &D_800B78B4;
+        to = (u8 *) &gCdSilence;
     }
     gCdFadeFrom = from[0];
-    D_800B80C5 = from[1];
-    D_800B80C6 = from[2];
-    D_800B80C7 = from[3];
+    gCdFadeFrom1 = from[1];
+    gCdFadeFrom2 = from[2];
+    gCdFadeFrom3 = from[3];
     gCdFadeTo = to[0];
-    D_800B80CD = to[1];
-    D_800B80CE = to[2];
-    D_800B80CF = to[3];
+    gCdFadeTo1 = to[1];
+    gCdFadeTo2 = to[2];
+    gCdFadeTo3 = to[3];
     if (frames <= 0) {
         gCdVolume = gCdFadeTo;
-        D_800B80BD = D_800B80CD;
-        D_800B80BE = D_800B80CE;
-        D_800B80BF = D_800B80CF;
+        gCdVolume1 = gCdFadeTo1;
+        gCdVolume2 = gCdFadeTo2;
+        gCdVolume3 = gCdFadeTo3;
         gCdFading = 0;
         return;
     }
@@ -1065,17 +1060,17 @@ s32 LerpCdVolume();
 void SetCdVolume();
 extern s32 gCdFading;
 extern s32 gCdFadeLeft;
-extern u8 D_800B80BD;
-extern u8 D_800B80BE;
-extern u8 D_800B80BF;
+extern u8 gCdVolume1;
+extern u8 gCdVolume2;
+extern u8 gCdVolume3;
 extern u8 gCdFadeFrom;
-extern u8 D_800B80C5;
-extern u8 D_800B80C6;
-extern u8 D_800B80C7;
+extern u8 gCdFadeFrom1;
+extern u8 gCdFadeFrom2;
+extern u8 gCdFadeFrom3;
 extern u8 gCdFadeTo;
-extern u8 D_800B80CD;
-extern u8 D_800B80CE;
-extern u8 D_800B80CF;
+extern u8 gCdFadeTo1;
+extern u8 gCdFadeTo2;
+extern u8 gCdFadeTo3;
 
 s32 UpdateCdFade(void) {
     s32 left;
@@ -1085,22 +1080,22 @@ s32 UpdateCdFade(void) {
     gCdFadeLeft = left;
     if (left <= 0) {
         gCdVolume = gCdFadeTo;
-        D_800B80BD = D_800B80CD;
-        D_800B80BE = D_800B80CE;
-        D_800B80BF = D_800B80CF;
+        gCdVolume1 = gCdFadeTo1;
+        gCdVolume2 = gCdFadeTo2;
+        gCdVolume3 = gCdFadeTo3;
     } else {
         gCdVolume = LerpCdVolume(gCdFadeFrom, gCdFadeTo);
-        D_800B80BD = LerpCdVolume(D_800B80C5, D_800B80CD);
-        D_800B80BE = LerpCdVolume(D_800B80C6, D_800B80CE);
-        D_800B80BF = LerpCdVolume(D_800B80C7, D_800B80CF);
+        gCdVolume1 = LerpCdVolume(gCdFadeFrom1, gCdFadeTo1);
+        gCdVolume2 = LerpCdVolume(gCdFadeFrom2, gCdFadeTo2);
+        gCdVolume3 = LerpCdVolume(gCdFadeFrom3, gCdFadeTo3);
     }
-    if ((gCdVolume == gCdFadeTo) && (D_800B80BD == D_800B80CD) && (D_800B80BE == D_800B80CE) && (D_800B80BF == D_800B80CF)) {
+    if ((gCdVolume == gCdFadeTo) && (gCdVolume1 == gCdFadeTo1) && (gCdVolume2 == gCdFadeTo2) && (gCdVolume3 == gCdFadeTo3)) {
         gCdFading = 0;
     }
     SetCdVolume((u8 *) &gCdVolume);
     silent = 0;
-    if ((gCdVolume == 0) && (D_800B80BD == 0) && (D_800B80BE == 0)) {
-        silent = D_800B80BF == 0;
+    if ((gCdVolume == 0) && (gCdVolume1 == 0) && (gCdVolume2 == 0)) {
+        silent = gCdVolume3 == 0;
     }
     return silent;
 }
@@ -1112,31 +1107,31 @@ s32 LerpCdVolume(s32 from, s32 to) {
 }
 
 void MuteCd(void) {
-    s32 volume[2];
+    u8 volume[4];
 
-    M2C_FIELD(volume, s8 *, 0x0) = 0;
-    M2C_FIELD(volume, s8 *, 0x1) = 0;
-    M2C_FIELD(volume, s8 *, 0x2) = 0;
-    M2C_FIELD(volume, s8 *, 0x3) = 0;
+    volume[0] = 0;
+    volume[1] = 0;
+    volume[2] = 0;
+    volume[3] = 0;
     SetCdVolume(volume);
 }
 
 s32 CdMix();
 extern u8 gStereoOption;
 
-void SetCdVolume(void *volume) {
-    s32 mix[2];
+void SetCdVolume(u8 *volume) {
+    u8 mix[8];
 
     if (gStereoOption != 0) {
-        M2C_FIELD(mix, s8 *, 0x0) = M2C_FIELD(volume, u8 *, 0);
-        M2C_FIELD(mix, s8 *, 0x1) = M2C_FIELD(volume, u8 *, 1);
-        M2C_FIELD(mix, s8 *, 0x2) = M2C_FIELD(volume, u8 *, 2);
-        M2C_FIELD(mix, s8 *, 0x3) = M2C_FIELD(volume, u8 *, 3);
+        mix[0] = volume[0];
+        mix[1] = volume[1];
+        mix[2] = volume[2];
+        mix[3] = volume[3];
     } else {
-        M2C_FIELD(mix, s8 *, 0x0) = M2C_FIELD(volume, u8 *, 0) >> 1;
-        M2C_FIELD(mix, s8 *, 0x1) = M2C_FIELD(volume, u8 *, 0) >> 1;
-        M2C_FIELD(mix, s8 *, 0x2) = M2C_FIELD(volume, u8 *, 2) >> 1;
-        M2C_FIELD(mix, s8 *, 0x3) = M2C_FIELD(volume, u8 *, 2) >> 1;
+        mix[0] = volume[0] >> 1;
+        mix[1] = volume[0] >> 1;
+        mix[2] = volume[2] >> 1;
+        mix[3] = volume[2] >> 1;
     }
     CdMix(mix);
 }

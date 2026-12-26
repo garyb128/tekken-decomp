@@ -535,7 +535,7 @@ void UpdateMatchCamera(Fighter *a, Fighter *b) {
 
 extern u32 gRandSeed;
 extern View gWinCameraA;
-extern u16 D_800B7B2C;
+extern u16 gWinCameraAStarted;
 extern s16 gCosTable[];
 
 void StartWinCameraA(Fighter *p) {
@@ -564,7 +564,7 @@ void StartWinCameraA(Fighter *p) {
     }
     gWinCameraA.a = 0;
     gWinCameraA.b = 0;
-    D_800B7B2C = 1;
+    gWinCameraAStarted = 1;
 }
 
 /* Creep towards the target until within 0x1450, looking at the fighter. */
@@ -591,9 +591,9 @@ void UpdateWinCameraA(Fighter *p) {
 }
 
 extern u32 gRandSeed;
-extern s16 D_80016754[];
+extern s16 gWinCameraBDistances[];
 extern s16 D_8001675C[];
-extern s16 D_80016764[];
+extern s16 gWinCameraBHeights[];
 extern s16 gCosTable[];
 
 void StartWinCameraB(Fighter *p) {
@@ -602,11 +602,11 @@ void StartWinCameraB(Fighter *p) {
     s32 c, sn, cs, x0, z0, x1, z1, h, g;
     s32 unused[2];
 
-    q = D_80016754 + (RND() * 3 >> 16);
+    q = gWinCameraBDistances + (RND() * 3 >> 16);
     a = *q;
     q = D_8001675C + (RND() * 3 >> 16);
     b = *q;
-    q = D_80016764 + (RND() * 3 >> 16);
+    q = gWinCameraBHeights + (RND() * 3 >> 16);
     c = *q;
     if (c < -0x79D) {
         b = 0x898;
@@ -689,19 +689,21 @@ void InitOldPositions(void) {
 }
 
 extern s32 gOldPositions;
-extern s32 D_800D5F28;
-extern s32 D_800D5F2C;
-extern s32 D_800D5F34;
-extern s32 D_800D5F38;
-extern s32 D_800D5F3C;
+extern s32 gOldPosition1Y;
+extern s32 gOldPosition1Z;
+extern s32 gOldPosition2X;
+extern s32 gOldPosition2Y;
+extern s32 gOldPosition2Z;
 
-void SaveOldPositions(Fighter *p, void *q) {
-    gOldPositions = p->rootX;
-    D_800D5F28 = M2C_FIELD(p, s32 *, OFFSET(Fighter, rootY));
-    D_800D5F2C = M2C_FIELD(p, s32 *, OFFSET(Fighter, rootZ));
-    D_800D5F34 = M2C_FIELD(q, s32 *, OFFSET(Fighter, rootX));
-    D_800D5F38 = M2C_FIELD(q, s32 *, OFFSET(Fighter, rootY));
-    D_800D5F3C = M2C_FIELD(q, s32 *, OFFSET(Fighter, rootZ));
+typedef struct { s32 x, y, z, r; } Pos3;
+
+void SaveOldPositions(Fighter *p, Fighter *q) {
+    ((Pos3 *) &gOldPositions)[0].x = p->rootX;
+    ((Pos3 *) &gOldPositions)[0].y = p->rootY;
+    ((Pos3 *) &gOldPositions)[0].z = p->rootZ;
+    ((Pos3 *) &gOldPositions)[1].x = q->rootX;
+    ((Pos3 *) &gOldPositions)[1].y = q->rootY;
+    ((Pos3 *) &gOldPositions)[1].z = q->rootZ;
 }
 
 typedef struct { s32 x, y, z, r; } Ball;
@@ -1071,11 +1073,11 @@ void InitHimos(s32 p, s32 q) {
     himoInit(p, q);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/hrmainvw", D_80016754);
+INCLUDE_RODATA("asm/nonmatchings/hrmainvw", gWinCameraBDistances);
 
 INCLUDE_RODATA("asm/nonmatchings/hrmainvw", D_8001675C);
 
-INCLUDE_RODATA("asm/nonmatchings/hrmainvw", D_80016764);
+INCLUDE_RODATA("asm/nonmatchings/hrmainvw", gWinCameraBHeights);
 
 typedef struct { s32 p[3], v[3]; } Bead;
 typedef struct { s16 n, w; Bead bead[7]; s32 pad[5]; } Cord;

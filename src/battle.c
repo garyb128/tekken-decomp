@@ -232,8 +232,8 @@ void ClearInputHistory(Fighter *p) {
     p->heldButton4 = 0;
 }
 
-extern u16 D_800B74B8;
-extern u16 D_800B74BA;
+extern u16 gPrevHeld1;
+extern u16 gPrevHeld2;
 
 void UpdateFighterInput(Fighter *p) {
     u16 held, trig;
@@ -243,14 +243,14 @@ void UpdateFighterInput(Fighter *p) {
     case 1:
         r = GetScreenSide(0);
         held = *(u16 *) &gKeysHeld;
-        trig = held & (held ^ D_800B74B8);
-        D_800B74B8 = held;
+        trig = held & (held ^ gPrevHeld1);
+        gPrevHeld1 = held;
         break;
     case 2:
         r = GetScreenSide(1);
         held = gKeysHeld2;
-        trig = held & (held ^ D_800B74BA);
-        D_800B74BA = held;
+        trig = held & (held ^ gPrevHeld2);
+        gPrevHeld2 = held;
         break;
     case -1:
         r = -1;

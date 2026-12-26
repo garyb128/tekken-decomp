@@ -2,7 +2,7 @@
 #include "gte.h"
 
 typedef struct { void *data; s16 f4; } FldHd;
-extern FldHd *D_8011FA8C;
+extern FldHd *gFieldHeader;
 typedef struct { s32 v, w; } FldTex;
 extern FldTex (*gStageData)[10];
 extern FldTex (*gFieldMap)[10];
@@ -30,8 +30,8 @@ s32 InitField(void) {
     s32 v;
     s32 t2c;
     n = 0;
-    w = D_8011FA8C->f4;
-    D_8011FA8C->data = gStageData;
+    w = gFieldHeader->f4;
+    gFieldHeader->data = gStageData;
     gFieldMap = gStageData;
     tl1 = 0;
     tr1 = w - 1;
@@ -208,16 +208,16 @@ typedef struct { u32 a, b; } Cell;
 typedef struct { Cell *p; s16 n; } Ent;
 typedef struct { s32 length; u32 *org; } Draw5;
 extern Draw5 *gOt;
-extern s32 gCamera, D_800EDDD8, gCameraX, gCameraY, gCameraZ, gFieldVisible, gActiveBuffer;
+extern s32 gCamera, gCameraRotY, gCameraX, gCameraY, gCameraZ, gFieldVisible, gActiveBuffer;
 extern s16 gSinTable[];
 extern s32 D_800DAE80[], D_800DAEB0[];
-extern s32 D_8003D350;
-extern s16 D_8003D354;
-extern u8 *D_8003D360;
+extern s32 gFieldPoints;
+extern s16 gFieldPointCount;
+extern u8 *gFieldQuadData;
 extern s16 gScreenY;
 extern Ft4 gFieldPolys[2][168];
 extern u8 D_800170F0[];
-extern s16 D_80017154[];
+extern s16 gFieldPolyOffsets[];
 void GsInitCoordinate2(s32, Coord2 *);
 s32 SetObjectPosition(s32, s32, s32);
 void ProjectFieldPoints();
@@ -268,8 +268,8 @@ void DrawField(void) {
         return;
     }
     d = (gCameraY < 0 ? -gCameraY : gCameraY) * cs / sn;
-    cs = gSinTable[((D_800EDDD8 + 0x400) & 0xFFF) + 0x400];
-    sn = gSinTable[(D_800EDDD8 + 0x400) & 0xFFF];
+    cs = gSinTable[((gCameraRotY + 0x400) & 0xFFF) + 0x400];
+    sn = gSinTable[(gCameraRotY + 0x400) & 0xFFF];
     x = d * cs / 4096 + gCameraX;
     z = d * sn / 4096 + gCameraZ;
     gx = x / 6000;
@@ -326,10 +326,10 @@ void DrawField(void) {
         }
     }
     SetObjectPosition(co.t[0], 0, co.t[2]);
-    ProjectFieldPoints(D_8003D350, (u32 *) 0x1F800000, vis, D_8003D354);
+    ProjectFieldPoints(gFieldPoints, (u32 *) 0x1F800000, vis, gFieldPointCount);
     poly = gFieldPolys[gActiveBuffer];
     sc = (u32 *) 0x1F800000;
-    base = D_8003D360;
+    base = gFieldQuadData;
     m = gFieldTexCount - 1;
     ot = gOt->org + 0x3FE;
     top = gScreenY;
@@ -341,7 +341,7 @@ void DrawField(void) {
             q = D_800170F0[n];
             w = cell->a;
             uv = (Uv4 *) tbl[q] + q * (w >> 30);
-            ix = (u32 *) (base + D_80017154[n]);
+            ix = (u32 *) (base + gFieldPolyOffsets[n]);
             lo = w & 0xFFFF;
             w &= 0x1FF0000;
             s = cell->b;
@@ -423,4 +423,4 @@ s32 GetStackPointer(void) {
 
 INCLUDE_RODATA("asm/nonmatchings/hrfield", D_800170F0);
 
-INCLUDE_RODATA("asm/nonmatchings/hrfield", D_80017154);
+INCLUDE_RODATA("asm/nonmatchings/hrfield", gFieldPolyOffsets);

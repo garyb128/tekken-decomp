@@ -4,8 +4,8 @@ typedef struct { u8 a[0x18]; } CdFile;
 typedef struct { CdFile *f; s32 n; } TexSet;
 typedef struct { s32 off, size; } ArcEntry;
 typedef struct { s32 n; ArcEntry e[1]; } Arc;
-extern u8 gWorkBuffer[], gLoadBuffer[], D_800B74F0[];
-extern TexSet D_800A2E58[];
+extern u8 gWorkBuffer[], gLoadBuffer[], sDone[];
+extern TexSet gTextureSets[];
 extern u8 gLoadedTextureSet;
 
 void LoadTextureSet(s32 no) {
@@ -17,8 +17,8 @@ void LoadTextureSet(s32 no) {
     }
     if (no != gLoadedTextureSet) {
         printf("Read Tex #%d\n", no);
-        f = D_800A2E58[no].f;
-        n = D_800A2E58[no].n;
+        f = gTextureSets[no].f;
+        n = gTextureSets[no].n;
         gLoadedTextureSet = no;
         for (i = 0; i < n; i++) {
             Arc *arc = (Arc *) gWorkBuffer;
@@ -96,13 +96,13 @@ void LoadTizInPlace(s8 *name) {
     DrawSync(0);
 }
 
-extern s32 D_8001A0B8;
+extern s32 sTimOpenError;
 
 void LoadTim(tim, cx, cy, px, py) s32 tim; u16 cx; u16 cy; u16 px; u16 py; {
     TIM_IMAGE im;
 
     if (OpenTIM(tim) == -1) {
-        printf(&D_8001A0B8);
+        printf(&sTimOpenError);
         exit(1);
     }
     ReadTIM(&im);
@@ -129,28 +129,29 @@ s32 exit();
 s32 DrawSync();
 s32 LoadImage();
 s32 printf();
-extern s32 D_8001A0B8;
+extern s32 sTimOpenError;
 
 void LoadTimInPlace(void) {
-    s32 tim[6];
+    TIM_IMAGE tim;
+    s32 pad;
 
     if (OpenTIM() == -1) {
-        printf(&D_8001A0B8);
+        printf(&sTimOpenError);
         exit(1);
     }
-    ReadTIM(tim);
-    if ((M2C_FIELD(tim[3], u16 *, 0) | M2C_FIELD(tim[3], u16 *, 2)) != 0) {
+    ReadTIM(&tim);
+    if ((tim.prect->x | tim.prect->y) != 0) {
         DrawSync(0);
-        LoadImage(tim[3], tim[4]);
+        LoadImage(tim.prect, tim.paddr);
     }
-    if ((tim[0] & 8) && ((M2C_FIELD(tim[1], u16 *, 0) | M2C_FIELD(tim[1], u16 *, 2)) != 0)) {
+    if ((tim.mode & 8) && ((tim.crect->x | tim.crect->y) != 0)) {
         DrawSync(0);
-        LoadImage(tim[1], tim[2]);
+        LoadImage(tim.crect, tim.caddr);
     }
     DrawSync(0);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A0B8);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", sTimOpenError);
 
 typedef struct { u32 mode; u16 *crect; s32 caddr; u16 *prect; s32 paddr; } Tim;
 
@@ -178,7 +179,7 @@ void reqLoadTiz(a, b, cx, cy, px, py) s32 a; s32 b; u16 cx; u16 cy; u16 px; u16 
     }
 }
 
-extern u32 D_8001A13C[];
+extern u32 gPowersOfTen[];
 
 u32 ToBcd(u32 n) {
     u32 r;
@@ -186,7 +187,7 @@ u32 ToBcd(u32 n) {
     if (n > 100000000) {
         r = 0x99999999;
     } else {
-        u32 *p = D_8001A13C;
+        u32 *p = gPowersOfTen;
         s32 shift;
 
         r = 0;
@@ -204,31 +205,31 @@ u32 ToBcd(u32 n) {
     return r;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A13C);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gPowersOfTen);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A15C);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gSmallGlyphs);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A254);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gBigGlyphs);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A314);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gBigGlyphWidths);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A354);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gMediumGlyphWidths);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A394);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gSmallGlyphWidths);
 
 typedef struct { s32 f0; void *f4; u8 p8[0x1C]; } Pa;
-extern s8 D_8001A15C[];
-extern s8 D_8001A254[];
-extern s8 D_8001A314[];
-extern s8 D_8001A354[];
-extern s8 D_8001A394[];
+extern s8 gSmallGlyphs[];
+extern s8 gBigGlyphs[];
+extern s8 gBigGlyphWidths[];
+extern s8 gMediumGlyphWidths[];
+extern s8 gSmallGlyphWidths[];
 extern s8 *gFontGlyphs;
 extern s8 *gFontWidths;
 extern u8 gFontType;
 extern s16 gFontSpaceWidth;
 extern s16 gFontColumnWidth;
 extern s16 gFontHeight;
-extern s16 D_800B7DBC;
+extern s16 gFontCellWidth;
 extern s16 gFontCellHeight;
 extern u16 gFontTPage;
 
@@ -236,54 +237,54 @@ void SetFont(u32 mode) {
     switch (mode) {
     case 0:
         gFontType = 0;
-        gFontGlyphs = D_8001A15C;
+        gFontGlyphs = gSmallGlyphs;
         gFontSpaceWidth = 10;
         gFontColumnWidth = 16;
         gFontHeight = 10;
-        D_800B7DBC = 16;
+        gFontCellWidth = 16;
         gFontCellHeight = 10;
         gFontTPage = getTPage(0, 1, 576, 0);
         break;
     case 2:
         gFontType = 0;
-        gFontGlyphs = D_8001A254;
+        gFontGlyphs = gBigGlyphs;
         gFontSpaceWidth = 32;
         gFontColumnWidth = 48;
         gFontHeight = 32;
-        D_800B7DBC = 48;
+        gFontCellWidth = 48;
         gFontCellHeight = 32;
         gFontTPage = getTPage(0, 1, 512, 0);
         break;
     case 1:
         gFontType = 1;
-        gFontGlyphs = D_8001A254;
-        gFontWidths = D_8001A354;
+        gFontGlyphs = gBigGlyphs;
+        gFontWidths = gMediumGlyphWidths;
         gFontSpaceWidth = 20;
         gFontColumnWidth = 32;
         gFontHeight = 20;
-        D_800B7DBC = 48;
+        gFontCellWidth = 48;
         gFontCellHeight = 31;
         gFontTPage = getTPage(0, 1, 512, 0);
         break;
     case 3:
         gFontType = 1;
-        gFontGlyphs = D_8001A254;
-        gFontWidths = D_8001A314;
+        gFontGlyphs = gBigGlyphs;
+        gFontWidths = gBigGlyphWidths;
         gFontSpaceWidth = 28;
         gFontColumnWidth = 32;
         gFontHeight = 32;
-        D_800B7DBC = 48;
+        gFontCellWidth = 48;
         gFontCellHeight = 31;
         gFontTPage = getTPage(0, 1, 512, 0);
         break;
     case 4:
         gFontType = 2;
-        gFontGlyphs = D_8001A15C;
-        gFontWidths = D_8001A394;
+        gFontGlyphs = gSmallGlyphs;
+        gFontWidths = gSmallGlyphWidths;
         gFontSpaceWidth = 15;
         gFontColumnWidth = 16;
         gFontHeight = 10;
-        D_800B7DBC = 16;
+        gFontCellWidth = 16;
         gFontCellHeight = 10;
         gFontTPage = getTPage(0, 1, 576, 0);
         break;
@@ -486,8 +487,8 @@ void jprint(u8 *fmt, ...) {
 #undef FT
 #undef FLUSH
 
-extern s32 D_8001A4E8;
-extern s32 D_8001A584;
+extern s32 gTinyGlyphs16;
+extern s32 gTinyGlyphs12;
 extern s16 gFontColumnWidth;
 extern s16 gFontHeight;
 extern s32 *gSmallFontGlyphs;
@@ -495,21 +496,21 @@ extern s32 *gSmallFontGlyphs;
 void SetSmallFont(s32 font) {
     switch (font) {
     case 0:
-        gSmallFontGlyphs = &D_8001A4E8;
+        gSmallFontGlyphs = &gTinyGlyphs16;
         gFontColumnWidth = 16;
         gFontHeight = 8;
         break;
     case 1:
-        gSmallFontGlyphs = &D_8001A584;
+        gSmallFontGlyphs = &gTinyGlyphs12;
         gFontColumnWidth = 12;
         gFontHeight = 8;
         break;
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A4E8);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gTinyGlyphs16);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A584);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gTinyGlyphs12);
 
 typedef struct { u8 u, v; } JUv;
 extern u8 *gPrimPtr;
@@ -697,9 +698,9 @@ P_TAG *FindLastPrim(P_TAG *prim) {
     return prim;
 }
 
-void SetQuadUv(void *p, s32 u, s32 v, s32 w, s32 h) {
-    s32 dx = M2C_FIELD(p, s16 *, 0x20) - M2C_FIELD(p, s16 *, 8);
-    s32 dy = M2C_FIELD(p, s16 *, 0x22) - M2C_FIELD(p, s16 *, 10);
+void SetQuadUv(POLY_FT4 *p, s32 u, s32 v, s32 w, s32 h) {
+    s32 dx = p->x3 - p->x0;
+    s32 dy = p->y3 - p->y0;
 
     if (dx < 0) {
         u--;
@@ -721,14 +722,14 @@ void SetQuadUv(void *p, s32 u, s32 v, s32 w, s32 h) {
     if (u + h >= 0x100) {
         h--;
     }
-    M2C_FIELD(p, u8 *, 0xC) = u;
-    M2C_FIELD(p, u8 *, 0xD) = v;
-    M2C_FIELD(p, u8 *, 0x14) = u + w;
-    M2C_FIELD(p, u8 *, 0x15) = v;
-    M2C_FIELD(p, u8 *, 0x1C) = u;
-    M2C_FIELD(p, u8 *, 0x1D) = v + h;
-    M2C_FIELD(p, u8 *, 0x24) = u + w;
-    M2C_FIELD(p, u8 *, 0x25) = v + h;
+    p->u0 = u;
+    p->v0 = v;
+    p->u1 = u + w;
+    p->v1 = v;
+    p->u2 = u;
+    p->v2 = v + h;
+    p->u3 = u + w;
+    p->v3 = v + h;
 }
 
 s32 StopAllSe();
@@ -781,9 +782,9 @@ void SetTitleEntry(entry) s8 entry; {
     gTitleEntry = entry;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A700);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gGradientBands);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A708);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gTitleEntrySteps);
 
 s32 func_800624D4();
 s32 func_800628D4();
@@ -794,7 +795,7 @@ s32 InitMemoryCard();
 s32 GetMovieResult();
 s32 StopMovieAudio();
 s32 OpenTitleMovie();
-extern u8 D_8001A708[];
+extern u8 gTitleEntrySteps[];
 extern s32 gModeTimer;
 
 s32 UpdateTitleMode(void) {
@@ -805,7 +806,7 @@ s32 UpdateTitleMode(void) {
     case 0:
         ((s32 (*)()) LoadTextureSet)(1);
         OpenTitleMovie(gTitleEntry);
-        gModeStep = D_8001A708[gTitleEntry];
+        gModeStep = gTitleEntrySteps[gTitleEntry];
         gTitleEntry++;
         gModeTimer = 0;
         if (gTitleEntry >= 4) {
@@ -901,8 +902,8 @@ s32 UpdateTitleMode(void) {
 extern u8 gMenuCursor;
 extern u8 gPadsConnected;
 extern u8 gVersusMode;
-extern s8 D_8001A71C[];
-extern s8 D_8001A73C[];
+extern s8 sCopyright[];
+extern s8 sRightsReserved[];
 
 void UpdateMenuMode(void) {
     s32 t;
@@ -988,14 +989,14 @@ void UpdateMenuMode(void) {
     addPrim(ot + 2, p);
     p++;
     gPrimPtr = (u8 *) p;
-    jprint(D_8001A71C, 0x64, 0xCC, 0xCE);
-    jprint(D_8001A73C, 0x80, 0xD7);
+    jprint(sCopyright, 0x64, 0xCC, 0xCE);
+    jprint(sRightsReserved, 0x80, 0xD7);
     DrawTitleBackground();
 }
 
 s32 func_80062504();
-extern u16 D_80126446;
-extern u16 D_8012731A;
+extern u16 gCreditUsed2;
+extern u16 gPlayer2Joined;
 
 void StartArcadeMode(void) {
     s32 i;
@@ -1009,7 +1010,7 @@ void StartArcadeMode(void) {
     }
     if (players != 0) {
         gPlayerJoined[0] = *(u16 *) &gCreditsUsed = players & 1;
-        D_8012731A = D_80126446 = players >> 1 & 1;
+        gPlayer2Joined = gCreditUsed2 = players >> 1 & 1;
         func_80062504();
         gGameMode = 5;
         gModeStep = 0;
@@ -1019,7 +1020,7 @@ void StartArcadeMode(void) {
 typedef struct { u32 addr : 24, len : 8; } Tag;
 typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 r1, g1, b1, p1; s16 x1, y1; u8 r2, g2, b2, p2; s16 x2, y2; u8 r3, g3, b3, p3; s16 x3, y3; } PolyG4;
 typedef struct { u16 w; u8 a, b; } Band;
-extern Band D_8001A700[];
+extern Band gGradientBands[];
 
 void DrawGradientBand(s32 x, s32 y) {
     Band *t;
@@ -1029,7 +1030,7 @@ void DrawGradientBand(s32 x, s32 y) {
     s32 w;
     if (x < 0x200)
     {
-        t = D_8001A700;
+        t = gGradientBands;
         ot = gOverlayOt + 1;
         y += *(s16 *) &gScreenY;
         p = (PolyG4 *) gPrimPtr;
@@ -1131,7 +1132,7 @@ void DrawTitleBackground(void) {
 }
 
 typedef struct { u16 sh, cw, ch, mu, mv; } Tex;
-extern const Tex D_8001A7B4[];
+extern const Tex gImages[];
 #define ADDP(o, q) addPrim(o, q)
 
 void DrawImage(type, x, y, w, h, u, v, pri, clut) u16 type; u16 x; u16 y; u16 w; u16 h; u16 u; u16 v; u16 pri; u16 clut; {
@@ -1143,7 +1144,7 @@ void DrawImage(type, x, y, w, h, u, v, pri, clut) u16 type; u16 x; u16 y; u16 w;
     c1 = clut;
     ot = gOverlayOt + pri;
     p = (SPRT *) gPrimPtr;
-    t = &D_8001A7B4[type];
+    t = &gImages[type];
     y1 = y + gScreenY;
     v1 = v;
     h1 = h;
@@ -1226,7 +1227,7 @@ void DrawImage(type, x, y, w, h, u, v, pri, clut) u16 type; u16 x; u16 y; u16 w;
     gPrimPtr = (u8 *) p;
 }
 
-extern s16 D_8001A7F4[][3];
+extern s16 gRoundTimerLayout[][3];
 #define SETUV(p, u, v) do { (p)->u0 = u; (p)->v0 = v; } while (0)
 
 /* Draw the round timer: two 24x20 digits (t in frames; -1 draws cells 11 and 10). */
@@ -1241,7 +1242,7 @@ void DrawRoundTimer(s32 side, s32 t) {
     SPRT *p;
     u32 *ot;
     s32 vv;
-    s16 *q = D_8001A7F4[side];
+    s16 *q = gRoundTimerLayout[side];
     s32 w = 0x18, h = 0x14;
     s32 ub = 0x240;
     u32 vb = 0x46;
@@ -1286,8 +1287,8 @@ void ResetLifeBars(void) {
     gLifeBarShown[0] = 0;
 }
 
-extern s16 D_8001A800[2][2];
-extern u16 D_8001A808[];
+extern s16 gLifeBarLayout[2][2];
+extern u16 gLifeBarCluts[];
 
 void DrawLifeBars(s32 hp0, s32 max0, s32 hp1, s32 max1) {
     s32 w[3];
@@ -1328,10 +1329,10 @@ void DrawLifeBars(s32 hp0, s32 max0, s32 hp1, s32 max1) {
         w[0] = cur;
         w[1] = old - cur;
         w[2] = full - old;
-        px = D_8001A800[i][0];
+        px = gLifeBarLayout[i][0];
         for (j = 0; j < 3; j++) {
             if (w[j] != 0) {
-                if (D_8001A800[i][1] == 1) {
+                if (gLifeBarLayout[i][1] == 1) {
                     x = px;
                     px = x + w[j];
                 } else {
@@ -1357,7 +1358,7 @@ void DrawLifeBars(s32 hp0, s32 max0, s32 hp1, s32 max1) {
                 p->v3 = 0xC2;
                 p->x1 = n;
                 p->x3 = n;
-                p->clut = D_8001A808[j];
+                p->clut = gLifeBarCluts[j];
                 p->tpage = getTPage(0, 0, 0x240, 0);
                 addPrim(ot, p);
                 p++;
@@ -1368,11 +1369,11 @@ void DrawLifeBars(s32 hp0, s32 max0, s32 hp1, s32 max1) {
 }
 
 extern s8 gPrevWins;
-extern s8 D_800B7545;
+extern s8 gPrevWins2;
 
 void SetPrevWins(wins1, wins2) s8 wins1; s8 wins2; {
     gPrevWins = wins1;
-    D_800B7545 = wins2;
+    gPrevWins2 = wins2;
 }
 
 extern u16 gFrameCount;
@@ -1429,41 +1430,41 @@ void DrawWinMarks(s32 a, s32 b) {
     gPrimPtr = (u8 *) p;
 }
 
-extern s32 D_8001A810;
-extern u8 D_800B7DEC;
-extern u8 D_800B7DF4;
+extern s32 gStageNameWidths;
+extern u8 gStageNameSide;
+extern u8 gStageNameWidth;
 
 void SetStageName(side, stage) s8 side; s32 stage; {
-    D_800B7DEC = side;
-    D_800B7DF4 = *(u8 *) ((s8 *) &D_8001A810 + (stage % 11));
+    gStageNameSide = side;
+    gStageNameWidth = ((u8 *) &gStageNameWidths)[stage % 11];
 }
 
 void DrawStageName(void) {
-    s16 x = D_800B7DEC == 0 ? 0x1F8 - D_800B7DF4 : 8;
+    s16 x = gStageNameSide == 0 ? 0x1F8 - gStageNameWidth : 8;
 
-    DrawImage(0, x, 0xD8, D_800B7DF4, 0x10, 0x24C, 0x5A, 0, 0x7F8C);
+    DrawImage(0, x, 0xD8, gStageNameWidth, 0x10, 0x24C, 0x5A, 0, 0x7F8C);
 }
 
-extern s32 D_8001A81C;
-extern s32 D_8001A844;
-extern u16 D_800B7DFC[];
-extern u16 D_800B7DFE;
-extern u8 D_800B7E04[];
-extern u8 D_800B7E05;
+extern s32 gFighterNameWidthTable;
+extern s32 gFighterNameClutTable;
+extern u16 gFighterNameCluts[];
+extern u16 gFighterNameClut2;
+extern u8 gFighterNameWidths[];
+extern u8 gFighterNameWidth2;
 
 void SetFighterNames(s32 character1, s32 costume1, s32 character2, s32 costume2) {
-    D_800B7E04[0] = *(u8 *) ((s8 *) &D_8001A81C + character1);
-    D_800B7E05 = *(u8 *) ((s8 *) &D_8001A81C + character2);
-    D_800B7DFC[0] = *(u16 *) ((s8 *) &D_8001A844 + (costume1 * 2));
-    D_800B7DFE = ((u16 *) &D_8001A844)[costume2];
+    gFighterNameWidths[0] = *(u8 *) ((s8 *) &gFighterNameWidthTable + character1);
+    gFighterNameWidth2 = *(u8 *) ((s8 *) &gFighterNameWidthTable + character2);
+    gFighterNameCluts[0] = *(u16 *) ((s8 *) &gFighterNameClutTable + (costume1 * 2));
+    gFighterNameClut2 = ((u16 *) &gFighterNameClutTable)[costume2];
 }
 
 typedef struct { s16 x, y, u, v, right; } Mark;
-extern Mark D_8001A830[];
+extern Mark gNameMarks[];
 
 void DrawFighterNames(void) {
     s32 i;
-    Mark *t = D_8001A830;
+    Mark *t = gNameMarks;
     SPRT *p = (SPRT *) gPrimPtr;
     u32 *ot = gOverlayOt;
     s32 h;
@@ -1471,9 +1472,9 @@ void DrawFighterNames(void) {
     for (i = 0; i < 2; i++, t++) {
         s32 x = t->x;
         s32 y = t->y + (s16) gScreenY;
-        s32 w = D_800B7E04[i];
+        s32 w = gFighterNameWidths[i];
         s32 u = t->u;
-        u16 clut = D_800B7DFC[i];
+        u16 clut = gFighterNameCluts[i];
         s32 v = t->v;
 
         h = 12;
@@ -1513,9 +1514,9 @@ void SetStreakDisplay(s32 side, s32 streak) {
 typedef struct { s32 str; u16 x[2]; u16 w; } Lab;
 typedef struct { s16 x, dx; } Sd;
 extern u8 gStreakStyle;
-extern Sd D_800B7548[];
-extern const u8 D_8001A84C[];
-extern Lab D_800A09CC[];
+extern Sd gStreakLayout[];
+extern const u8 gStreakStyles[];
+extern Lab gStreakLabels[];
 
 void DrawWinStreak(void) {
     s32 y;
@@ -1547,9 +1548,9 @@ void DrawWinStreak(void) {
             y = tmp + 0xD4;
             h = 0x14;
             ot = gOverlayOt;
-            x = D_800B7548[n].x;
-            dx = D_800B7548[n].dx;
-            tbl = D_8001A84C;
+            x = gStreakLayout[n].x;
+            dx = gStreakLayout[n].dx;
+            tbl = gStreakStyles;
             for (; k >= 0; k--, j--) {
                 if (j < 47u) {
                     n = tbl[j];
@@ -1579,11 +1580,11 @@ void DrawWinStreak(void) {
             n = gStreakShown;
             tmp = gStreakShownSide != 0;
             if (n < 2) {
-                l = &D_800A09CC[0];
+                l = &gStreakLabels[0];
             } else if (n < 10) {
-                l = &D_800A09CC[1];
+                l = &gStreakLabels[1];
             } else {
-                l = n < 100 ? &D_800A09CC[2] : &D_800A09CC[3];
+                l = n < 100 ? &gStreakLabels[2] : &gStreakLabels[3];
             }
             x_ = l->x[tmp];
             v_ = x_ + l->w;
@@ -1592,7 +1593,7 @@ void DrawWinStreak(void) {
     }
 }
 
-extern u8 D_8001A84B[];
+extern u8 gStreakStylesFrom1[];
 
 s32 IsLongMatchStreak(u32 streak) {
     if (streak == 0) {
@@ -1601,7 +1602,7 @@ s32 IsLongMatchStreak(u32 streak) {
     if (streak >= 0x2F) {
         streak = 0x2F;
     }
-    return D_8001A84B[streak] == 8;
+    return gStreakStylesFrom1[streak] == 8;
 }
 
 extern u8 gSelectHintSide;
@@ -1659,25 +1660,25 @@ void DrawSelectHint(void) {
     gPrimPtr = (u8 *) p;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A7B4);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gImages);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A7D4);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gHandicapLife);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A7F4);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gRoundTimerLayout);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A800);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gLifeBarLayout);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A808);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gLifeBarCluts);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A810);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gStageNameWidths);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A81C);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gFighterNameWidthTable);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A830);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gNameMarks);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A844);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gFighterNameClutTable);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A84C);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gStreakStyles);
 
 extern u16 gFrameCount;
 
@@ -1727,9 +1728,9 @@ extern u8 gLoserSide;
 extern u8 gVersusMode;
 extern s32 gMatchTime;
 extern s32 gTotalTime;
-extern s16 D_8001A900[];
-extern s16 D_8001A904[];
-extern s8 D_8001A908[];
+extern s16 gHeaderX[];
+extern s16 gJoinPromptX[];
+extern s8 sGameOverHeader[];
 
 void DrawPlayerHeader(s32 side) {
     s32 p, q;
@@ -1748,36 +1749,36 @@ void DrawPlayerHeader(s32 side) {
             if (gPlayerJoined[side] != 0) {
                 DrawStageAndTime(side, gArcadeStage + 1, gMatchTime + gTotalTime);
             } else {
-                DrawJoinPromptBlink(side, D_8001A904[side], 14);
+                DrawJoinPromptBlink(side, gJoinPromptX[side], 14);
             }
         } else if (gContinueActive == 0) {
-            DrawJoinPromptBlink(q, D_8001A904[q], 14);
+            DrawJoinPromptBlink(q, gJoinPromptX[q], 14);
         } else {
-            jprint(D_8001A908, 2, D_8001A900[q] + 0x20, 14);
+            jprint(sGameOverHeader, 2, gHeaderX[q] + 0x20, 14);
         }
         break;
     case 3:
         if (gMatchOver != 0 && gLoserSide == side && gVersusMode == 0 && (gFrameCount & 0x18)) {
-            jprint(D_8001A908, 2, D_8001A900[side] + 0x20, 14);
+            jprint(sGameOverHeader, 2, gHeaderX[side] + 0x20, 14);
         }
         break;
     case 0:
     default:
         if (gPlayerJoined[side] == 0) {
-            DrawJoinPrompt(side, D_8001A904[side], 14);
+            DrawJoinPrompt(side, gJoinPromptX[side], 14);
         }
         break;
     }
 }
 
 extern u8 gVersusMode;
-extern s32 D_8001A7D4[];
+extern s32 gHandicapLife[];
 
 void SetMaxLife(s32 handicap, s32 *p) {
     if (gVersusMode == 0) {
         handicap = 3;
     }
-    p[0x72] = D_8001A7D4[handicap];
+    p[0x72] = gHandicapLife[handicap];
 }
 
 extern void *gSelectPanels;
@@ -1832,7 +1833,7 @@ s32 ResetGraph();
 s32 PlaySelectBgm();
 extern s32 gSelectTimer;
 extern u8 gSelectFrames;
-extern s32 D_800F4328;
+extern s32 gBigFaceBuffer;
 
 s32 UpdateCharSelectScreen(void) {
     gSelectFrames++;
@@ -1845,7 +1846,7 @@ s32 UpdateCharSelectScreen(void) {
         ForgetLoadedStage();
         ResetGraph(1);
         LoadTextureSet(2);
-        LoadBigFaces(&D_800F4328);
+        LoadBigFaces(&gBigFaceBuffer);
         PlaySelectBgm();
         *(s16 *) &gJoinLocked = 0;
         gSelectStep++;
@@ -1870,7 +1871,7 @@ s32 UpdateCharSelectScreen(void) {
     if (gPlayerJoined[0] == 0) {
         DrawJoinPromptBlink(0, 0xC, 0x20);
     }
-    if (D_8012731A == 0) {
+    if (gPlayer2Joined == 0) {
         DrawJoinPromptBlink(1, 0x120, 0x20);
     }
     return 0;
@@ -1914,13 +1915,13 @@ void InitSelectCursor(s32 n) {
     c->a = 0xFF;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A900);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gHeaderX);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A904);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gJoinPromptX);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A908);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", sGameOverHeader);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", D_8001A948);
+INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gSelectLabels);
 
 typedef struct { u8 st, idx, f2, ch, f4, effect; u16 effectFrames; } Sel;
 extern u16 gPadRepeat[];
@@ -2053,12 +2054,12 @@ void DrawSelectPortraits(void) {
 }
 
 typedef struct { u16 id, pal; s16 x, y; u16 w, h, u, v; } Spr;
-extern Spr D_8001A948[];
+extern Spr gSelectLabels[];
 
 void DrawSelectLabels(void) {
     Spr *p;
 
-    for (p = D_8001A948; p->id != 0xFFFF; p++) {
+    for (p = gSelectLabels; p->id != 0xFFFF; p++) {
         u16 id = p->id;
         s16 x = p->x, y = p->y;
         u16 w = p->w, h = p->h, u = p->u, v = p->v, pal = p->pal;
@@ -2251,14 +2252,14 @@ void DrawSelectCursor(s32 side) {
 }
 
 extern u8 gCharList[], *gFaceInfo[], gCharListOrder[], gCharListCount;
-extern s32 gUnlockedCharacters, D_800B7E1C;
+extern s32 gUnlockedCharacters, gCharListUnlocked;
 
 void BuildCharList(s32 mode) {
     u8 *out = gCharList;
     s32 n = 0;
     s32 i;
 
-    D_800B7E1C = gUnlockedCharacters;
+    gCharListUnlocked = gUnlockedCharacters;
     for (i = 0; i < 17; i++) {
         u8 id = i;
         u8 bit;
@@ -2269,7 +2270,7 @@ void BuildCharList(s32 mode) {
             id = gCharListOrder[i];
             bit = id;
         }
-        if ((1 << bit) & D_800B7E1C) {
+        if ((1 << bit) & gCharListUnlocked) {
             *out++ = id;
             n++;
         }

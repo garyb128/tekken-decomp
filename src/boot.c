@@ -5,7 +5,7 @@ typedef void (*BootFn)(char *, char *);
 void WarmBootDisc(char *exec, char *conf);
 void WarmBoot(char *conf, char *exec); /* BIOS call A(A0h), WarmBoot */
 
-char D_800A1834[] = "SYSTEM.CNF";
+char sSystemCnf[] = "SYSTEM.CNF";
 
 void ReturnToDemoDisc(void) {
     strcpy((char *) 0xA000DF00, "PSDEMO");
@@ -22,7 +22,7 @@ void WarmBootDisc(char *exec, char *conf) {
     char unused[16];
 
     if (conf[0] == 0) {
-        conf = D_800A1834;
+        conf = sSystemCnf;
     }
     strcpy(execPath, "cdrom:");
     strcat(execPath, exec);

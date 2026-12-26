@@ -3,7 +3,7 @@
 
 typedef struct { u8 pad0[0x1C]; s16 roundsWon, pad1E; u8 pad20[0x1D0]; s16 controller; u8 pad1F2[0xE42]; } LocalFighter;
 extern s16 gRoundNumber;
-extern s16 D_800B792C;
+extern s16 gMatchIsDemo;
 extern s16 gFinishTime;
 extern LocalFighter gFighters[];
 extern u16 gStage;
@@ -18,7 +18,7 @@ extern u8 gRoundsOption;
 void InitMatch(a, b, c, d, e, f) s16 a; s16 b; s16 c; s16 d; s16 e; s16 f; {
     DrawSync(0);
     gRoundNumber = 0;
-    D_800B792C = gDemoMode != 0;
+    gMatchIsDemo = gDemoMode != 0;
     if (gPlayerMask == 3 && IsLongMatchStreak(gWinStreak) != 0 && gRoundsOption < 4) {
         gRoundsToWin = gRoundsOption + 2;
     } else {
@@ -61,7 +61,7 @@ void InitMatch(a, b, c, d, e, f) s16 a; s16 b; s16 c; s16 d; s16 e; s16 f; {
 extern u8 gTimeOption;
 extern u8 gNoTimeLimit;
 extern u8 gCameraState;
-extern u16 D_800B7934;
+extern u16 gRoundsPlayed;
 extern u16 gStreakSide;
 extern s16 gP1Settled;
 extern s16 gP2Settled;
@@ -69,13 +69,13 @@ extern s16 gRoundDecided;
 extern s16 gRoundState;
 extern s16 gInputMode;
 extern s16 gRoundEndFlags;
-extern s16 D_800B7914;
+extern s16 gAttractViewState;
 extern s16 gVisibleFighters;
-extern s16 D_800B793C;
+extern s16 gKnockoutMarked;
 extern s16 gReplaySkipped;
 extern s16 gKoVoicePlayed[2];
 extern s32 gRoundFrames;
-extern s32 D_800EDE00;
+extern s32 gChallengerJoined;
 extern s32 gPauseToggle;
 extern s32 gPaused;
 extern s32 gRoundEndFrames;
@@ -98,16 +98,16 @@ void InitRound(void) {
     gP2Settled = 0;
     gRoundDecided = 0;
     gCameraState = 0;
-    D_800EDE00 = 0;
+    gChallengerJoined = 0;
     gPauseToggle = 0;
     gPaused = 0;
     gRoundState = 0;
     gInputMode = 0;
     gRoundEndFlags = 0;
-    D_800B7914 = 0;
+    gAttractViewState = 0;
     gRoundEndFrames = 0;
     gVisibleFighters = 3;
-    D_800B793C = 0;
+    gKnockoutMarked = 0;
     gReplaySkipped = 0;
     gKoVoicePlayed[0] = 0;
     gKoVoicePlayed[1] = 0;
@@ -176,7 +176,7 @@ void InitRound(void) {
     SetPrevWins(((Fighter *) &gFighters)[0].roundsWon, ((Fighter *) &gFighters)[1].roundsWon);
     SetSelectHintSide(gStreakSide);
     himoInit(p, q);
-    D_800B7934++;
+    gRoundsPlayed++;
 }
 
 typedef struct { u8 p0[0x20]; s16 roundResult; u8 p22[0xE]; u16 frame, prevFrame; u8 p34[8]; s16 inHitReaction; u8 p3E[8]; s16 inThrow; u8 p48[0x48]; s16 hasFallen; u8 p92[0x246]; u8 rootPos[0xD5C]; } FiY;
@@ -201,7 +201,7 @@ s16 UpdateRound(void) {
         gPauseToggle = 0;
     }
     gPaused = gPauseToggle;
-    if (D_800EDE00 == 0 && gPauseToggle == 0) {
+    if (gChallengerJoined == 0 && gPauseToggle == 0) {
         if (UpdateReplay() != 0) {
             n = IsReplayWholeFrame(a);
             if (GetActivePadPressed() & 0x800) {
@@ -347,18 +347,18 @@ void UpdateRoundState(Fighter *a, Fighter *b) {
         gInputMode = 2;
         a->inputLog[a->inputPos] = 5;
         b->inputLog[b->inputPos] = 5;
-        if (a->roundResult > 0 && a->stateFlags & 0x40) {
+        if (a->roundResult > 0 && a->stateFlags & STANCE_DOWN) {
             a->mashLeft = 0;
             a->inputLog[a->inputPos] = 2;
-        } else if (b->roundResult > 0 && b->stateFlags & 0x40) {
+        } else if (b->roundResult > 0 && b->stateFlags & STANCE_DOWN) {
             b->mashLeft = 0;
             b->inputLog[b->inputPos] = 2;
         }
         if (gRoundEndFlags & 1) {
-            if (a->roundResult >= 0 || (a->stateFlags & 0x40 && a->motion->next != 1)) {
+            if (a->roundResult >= 0 || (a->stateFlags & STANCE_DOWN && a->motion->next != 1)) {
                 gP1Settled = 1;
             }
-            if (b->roundResult >= 0 || (b->stateFlags & 0x40 && b->motion->next != 1)) {
+            if (b->roundResult >= 0 || (b->stateFlags & STANCE_DOWN && b->motion->next != 1)) {
                 gP2Settled = 1;
             }
             if ((gP1Settled != 0 && gP2Settled != 0 && gRoundEndFrames > 120) || gRoundEndFrames > 300) {
@@ -551,7 +551,7 @@ void DrawFightHud(Fighter *p, Fighter *q) {
 }
 
 s32 PlayVoiceSequence();
-extern s32 D_800100EC;
+extern s32 gRoundIntroVoices;
 extern s16 gRoundNumber;
 extern u8 gMaxRounds;
 
@@ -559,14 +559,14 @@ void PlayRoundIntroVoice(void) {
     if (gRoundFrames == 1) {
         s32 round = gRoundNumber >= (s32) gMaxRounds ? 9 : gRoundNumber - 1;
 
-        PlayVoiceSequence(((u16 *) &D_800100EC)[round], 0, 1);
+        PlayVoiceSequence(((u16 *) &gRoundIntroVoices)[round], 0, 1);
     }
     if (gRoundFrames == 90) {
         PlayVoiceSequence(11, 0, 1);
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80045130", D_800100EC);
+INCLUDE_RODATA("asm/nonmatchings/code_80045130", gRoundIntroVoices);
 
 s32 jprint();
 extern s16 gRoundNumber;
@@ -635,9 +635,9 @@ void DrawRoundEndText(void) {
 }
 
 s32 FadeOutBgm();
-extern u8 D_80098C5E[];
-extern s16 D_80123138;
-extern s16 D_8012416C;
+extern u8 gWinVoices[];
+extern s16 gFighter1RoundResult;
+extern s16 gFighter2RoundResult;
 extern u8 gCharacters[];
 extern u16 gPlayerMask;
 
@@ -646,12 +646,12 @@ void PlayWinnerVoice(void) {
 
     if (gRoundEndFrames == 1) {
         fade = gMatchOver != 0;
-        if (D_80123138 == D_8012416C) {
+        if (gFighter1RoundResult == gFighter2RoundResult) {
             PlayVoiceSequence(15, 0, 1);
         } else {
-            winner = D_8012416C >= D_80123138;
+            winner = gFighter2RoundResult >= gFighter1RoundResult;
             if (gPlayerMask == 3) {
-                PlayVoiceSequence(D_80098C5E[gCharacters[winner] * 8], winner, 1);
+                PlayVoiceSequence(gWinVoices[gCharacters[winner] * 8], winner, 1);
             } else if (((s32) gPlayerMask >> winner) & 1) {
                 PlayVoiceSequence(12, 0, 1);
             } else {
@@ -671,10 +671,10 @@ extern NamePos gWinnerTexts[];
 void DrawWinnerText(void) {
     char *text;
 
-    if (D_80123138 == D_8012416C) {
+    if (gFighter1RoundResult == gFighter2RoundResult) {
         jprint("%f%H%VDRAW", 2, 0xAC, 0xB8);
     } else {
-        s32 win = D_80123138 <= D_8012416C;
+        s32 win = gFighter1RoundResult <= gFighter2RoundResult;
 
         text = "%f%H%VYOU WIN!";
         if (gPlayerMask == 3) {
@@ -900,11 +900,11 @@ void UpdateFightAngle(Fighter *p, Fighter *q) {
 
 extern u16 gSinTable[], gCosTable[], gCameraPitchSin, gCameraPitchCos;
 extern u32 gFightDistance;
-extern s32 D_801233F0, D_80124424, D_801233F8, D_8012442C, D_80123120, D_80124154, D_80123128, D_8012415C;
+extern s32 gFighter1RootX, gFighter2RootX, gFighter1RootZ, gFighter2RootZ, gFighter1PosX, gFighter2PosX, gFighter1PosZ, gFighter2PosZ;
 
 void LimitFightDistance(void) {
     s32 unused[2];
-    s32 d = IntSqrt((D_801233F0 - D_80124424) * (D_801233F0 - D_80124424) + (D_801233F8 - D_8012442C) * (D_801233F8 - D_8012442C));
+    s32 d = IntSqrt((gFighter1RootX - gFighter2RootX) * (gFighter1RootX - gFighter2RootX) + (gFighter1RootZ - gFighter2RootZ) * (gFighter1RootZ - gFighter2RootZ));
 
     gFightDistance = d;
     if ((u32) d > 0x2800) {
@@ -913,11 +913,11 @@ void LimitFightDistance(void) {
 
         d -= 0x2800;
         v = d * (s16) gSinTable[i] >> 12;
-        D_80123120 += v;
-        D_80124154 -= v;
+        gFighter1PosX += v;
+        gFighter2PosX -= v;
         w = d * (s16) gCosTable[i] >> 12;
-        D_80123128 += w;
-        D_8012415C -= w;
+        gFighter1PosZ += w;
+        gFighter2PosZ -= w;
     }
 }
 
@@ -941,7 +941,7 @@ typedef struct {
     u8 p76[0xA];
     u16 foeAngleAbs, turnAngleAbs, foeAngle, turnAngle, p88;
     s16 turnFrom;
-    s16 inAir, hasLanded, hasFallen, knockedOut, f94, damageTaken, counterHit, invincible, pushFrames, pushSpeed, knockbackFrames, pushAngle;
+    s16 inAir, hasLanded, hasFallen, knockedOut, wasDamaged, damageTaken, counterHit, invincible, pushFrames, pushSpeed, knockbackFrames, pushAngle;
     s16 *knockback;
     s16 turnFrames, turnSpeed, mashLeft, pAE;
     u8 pB0[0xC];
@@ -958,7 +958,7 @@ typedef struct {
 extern s32 gMoveRemainderX[], gMoveRemainderZ[];
 extern u16 gKeysHeld, gKeysHeld2;
 extern ActSet *gMotions[];
-extern Info48 D_80098DF0[];
+extern Info48 gHitReactions[];
 s16 SinQ15();
 s16 CosQ15();
 
@@ -1021,7 +1021,7 @@ void UpdateFighterMovement(Pl *a, Pl *b) {
         p->hasLanded = 0;
         p->hasFallen = 0;
         p->knockedOut = 0;
-        p->f94 = 0;
+        p->wasDamaged = 0;
         p->damageTaken = 0;
         p->counterHit = 0;
     }
@@ -1230,14 +1230,14 @@ void UpdateFighterMovement(Pl *a, Pl *b) {
             p->inAir = 0;
         }
         if (p->frame == p->motion->airEnd && p->holdFrames == -1 && p->frame != 1 && p->rootMode != 2) {
-            if (p->stateFlags & 0x40) {
+            if (p->stateFlags & STANCE_DOWN) {
                 p->hasFallen = 1;
                 StartCameraShake(0);
             } else {
                 p->hasLanded = 1;
             }
         }
-        p->reaction = &D_80098DF0[o->motion->reaction];
+        p->reaction = &gHitReactions[o->motion->reaction];
     }
     if (a->inThrow == 0 && b->inThrow == 0) {
         SaveOldPositions(a, b);
@@ -1273,18 +1273,18 @@ void DrawFighters(s32 p, s32 q) {
 }
 
 extern u8 gCameraState;
-extern s16 D_800B78E4;
-extern s16 D_800B7914;
-extern u16 D_800B791C;
-extern u16 D_800B7934;
+extern s16 gIntroCameraIndex;
+extern s16 gAttractViewState;
+extern u16 gAttractViewIndex;
+extern u16 gRoundsPlayed;
 
 void UpdateCamera(Fighter *a, Fighter *b) {
     if (gDemoMode != 0) {
-        switch (D_800B7914) {
+        switch (gAttractViewState) {
         case 0:
-            StartAttractView(D_800B791C & 3, a, b);
-            D_800B791C++;
-            D_800B7914++;
+            StartAttractView(gAttractViewIndex & 3, a, b);
+            gAttractViewIndex++;
+            gAttractViewState++;
             break;
         case 1:
             UpdateAttractView(a, b);
@@ -1293,9 +1293,9 @@ void UpdateCamera(Fighter *a, Fighter *b) {
     } else {
         switch (gCameraState) {
         case 0:
-            StartIntroCamera(D_800B78E4, &((Fighter *) &gFighters)[0], &((Fighter *) &gFighters)[1]);
+            StartIntroCamera(gIntroCameraIndex, &((Fighter *) &gFighters)[0], &((Fighter *) &gFighters)[1]);
             InitMatchCamera();
-            D_800B78E4++;
+            gIntroCameraIndex++;
             gCameraState++;
             break;
         case 1:
@@ -1307,7 +1307,7 @@ void UpdateCamera(Fighter *a, Fighter *b) {
             UpdateMatchCamera(&((Fighter *) &gFighters)[0], &((Fighter *) &gFighters)[1]);
             break;
         case 3:
-            if (D_800B7934 & 1) {
+            if (gRoundsPlayed & 1) {
                 StartWinCameraA(a);
             } else {
                 StartWinCameraB(a);
@@ -1315,7 +1315,7 @@ void UpdateCamera(Fighter *a, Fighter *b) {
             gCameraState = 5;
             break;
         case 4:
-            if (D_800B7934 & 1) {
+            if (gRoundsPlayed & 1) {
                 StartWinCameraA(b);
             } else {
                 StartWinCameraB(b);
@@ -1324,13 +1324,13 @@ void UpdateCamera(Fighter *a, Fighter *b) {
             break;
         case 5:
             if (a->roundResult > 0) {
-                if (D_800B7934 & 1) {
+                if (gRoundsPlayed & 1) {
                     UpdateWinCameraA(a);
                 } else {
                     UpdateWinCameraB(a);
                 }
             } else if (b->roundResult > 0) {
-                if (D_800B7934 & 1) {
+                if (gRoundsPlayed & 1) {
                     UpdateWinCameraA(b);
                 } else {
                     UpdateWinCameraB(b);
@@ -1516,24 +1516,24 @@ void SeparateFighters(Fighter *a, Fighter *b) {
     }
 }
 
-extern s32 D_800B8160, D_800B8180;
+extern s32 gHitResult1, gHitResult2;
 
 void ApplyHits(void *a, void *b) {
-    s32 hit = CheckHits(a, b, &D_800B8160, &D_800B8180);
+    s32 hit = CheckHits(a, b, &gHitResult1, &gHitResult2);
     Fighter *p = a;
     Fighter *q = b;
     s32 bit = 1;
     s16 i = 0;
 
     do {
-        if ((hit & bit) && (p->attackFlags & q->stateFlags & 0x30) && p->hitDone == 0) {
+        if ((hit & bit) && (p->attackFlags & q->stateFlags & STANCES_UP) && p->hitDone == 0) {
             p->hitDone = 1;
             p->hitLanded = 1;
             p->hasHit = 1;
             q->inHitReaction = 1;
             q->wasHit = 1;
             if (p->damage != 0 || q->inAir != 0) {
-                q->f94 = 1;
+                q->wasDamaged = 1;
                 q->invincible = 4;
             }
         } else if ((Motion *) p->motion->hitEnd == p->frame && p->hitLanded == 0) {
@@ -1546,9 +1546,9 @@ void ApplyHits(void *a, void *b) {
     } while (i < 2);
 }
 
-typedef struct { s16 player; u8 p2[2]; s16 rotY; u8 p6[0x10]; s16 costume, isDevil; u8 p1A[0x12]; u8 *motion; s16 frame; u8 p32[2]; s16 damage; u8 p36[2]; u16 attackFlags, guardFlags; u8 p3C[0xC]; s16 isThrowing; u8 p4A[0x22]; s16 wasHit; u8 p6E[6]; s16 throwDamageNow; u8 p76[0x1C]; s16 knockedOut, f94, damageTaken, counterHit; u8 p9A[0x12A]; s32 life; u8 p1C8[0x110]; s32 rootX, rootY, rootZ; u8 p2E4[0x3B4]; s32 headY; u8 p69C[0x998]; } Fi_8DAC;
-extern s32 D_800B8160;
-extern s32 D_800B8180;
+typedef struct { s16 player; u8 p2[2]; s16 rotY; u8 p6[0x10]; s16 costume, isDevil; u8 p1A[0x12]; u8 *motion; s16 frame; u8 p32[2]; s16 damage; u8 p36[2]; u16 attackFlags, guardFlags; u8 p3C[0xC]; s16 isThrowing; u8 p4A[0x22]; s16 wasHit; u8 p6E[6]; s16 throwDamageNow; u8 p76[0x1C]; s16 knockedOut, wasDamaged, damageTaken, counterHit; u8 p9A[0x12A]; s32 life; u8 p1C8[0x110]; s32 rootX, rootY, rootZ; u8 p2E4[0x3B4]; s32 headY; u8 p69C[0x998]; } Fi_8DAC;
+extern s32 gHitResult1;
+extern s32 gHitResult2;
 
 void ApplyDamage(Fi_8DAC *a, Fi_8DAC *b) {
     Fi_8DAC *p = a, *q = b;
@@ -1559,7 +1559,7 @@ void ApplyDamage(Fi_8DAC *a, Fi_8DAC *b) {
     if (gRoundDecided != 0) {
         return;
     }
-    for (t = &D_800B8160, i = 0; i < 2; i++, p = b, t = &D_800B8180, q = a) {
+    for (t = &gHitResult1, i = 0; i < 2; i++, p = b, t = &gHitResult2, q = a) {
         if (q->isThrowing != 0) {
             if (q->throwDamageNow != 0) {
                 p->life -= q->damage << 16;
@@ -1592,16 +1592,16 @@ void ApplyDamage(Fi_8DAC *a, Fi_8DAC *b) {
         if (p->life <= 0) {
             p->life = 0;
             p->knockedOut = 1;
-            if (D_800B793C == 0) {
+            if (gKnockoutMarked == 0) {
                 MarkReplayStart(q);
-                D_800B793C = 1;
+                gKnockoutMarked = 1;
             }
         }
     }
 }
 
-s32 func_8004AC20();
-s32 func_8004AC84();
+s32 StartThrown();
+s32 ContinueThrown();
 s32 ChooseNextMotion();
 s32 ChooseHitReaction();
 s32 ShiftMotion();
@@ -1621,7 +1621,7 @@ void UpdateFighterActions(Fighter *a, Fighter *b) {
     second = q;
     for (i = 0; i < 2; i++) {
         ChooseNextMotion(p, q);
-        if (p->life == 0 && !(p->nextMotion->stateFlags & 0x40) && p->wasHit != 0) {
+        if (p->life == 0 && !(p->nextMotion->stateFlags & STANCE_DOWN) && p->wasHit != 0) {
             p->inAir = 1;
             ChooseHitReaction(p, q);
         }
@@ -1633,26 +1633,26 @@ void UpdateFighterActions(Fighter *a, Fighter *b) {
     firstReady = p->nextMotion != 0 && p->frame >= p->nextFrame;
     secondReady = q->nextMotion != 0 && q->frame >= q->nextFrame;
     if (p->nextShift == 1 && firstReady) {
-        func_8004AC20(q, p);
+        StartThrown(q, p);
         ShiftMotion(p, q);
         ShiftMotion(q, p);
         return;
     }
     if (q->nextShift == 1 && secondReady) {
-        func_8004AC20(p, q);
+        StartThrown(p, q);
         ShiftMotion(q, p);
         ShiftMotion(p, q);
         return;
     }
     if (p->nextShift == 3 && firstReady) {
-        func_8004AC84(q, p);
+        ContinueThrown(q, p);
         ShiftMotion(p, q);
         ShiftMotion(q, p);
         return;
     }
     i = 0;
     if (q->nextShift == 3 && secondReady) {
-        func_8004AC84(p, q);
+        ContinueThrown(p, q);
         ShiftMotion(q, p);
         ShiftMotion(p, q);
         return;

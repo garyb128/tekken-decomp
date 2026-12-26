@@ -58,14 +58,14 @@ extern Ot *gOt;
 extern s16 gScreenY;
 extern s32 *gOverlayOt;
 extern s16 gFighters;
-extern s16 D_8012414C;
+extern s16 gFighter2;
 extern Ot gOts[];
 extern s16 gDemoMode;
 extern s16 gCreditsUsed;
-extern s16 D_80126446;
+extern s16 gCreditUsed2;
 extern s32 gActiveBuffer;
 extern s16 gPlayerJoined;
-extern s16 D_8012731A;
+extern s16 gPlayer2Joined;
 extern s16 gGameMode;
 extern s16 gModeStep;
 extern u16 gFrameCount;
@@ -75,7 +75,7 @@ void main(void) {
     SetSp(0x801FFF00);
     printf("SP = %08lx\n", GetStackPointer());
     gFighters = 0;
-    D_8012414C = 1;
+    gFighter2 = 1;
     ((s32 (*)()) func_80044D5C)();
     InitCd();
     InitOptions();
@@ -90,9 +90,9 @@ void main(void) {
     gGameMode = 0;
     gModeStep = 0;
     gFrameCount = 0;
-    D_8012731A = 0;
+    gPlayer2Joined = 0;
     gPlayerJoined = 0;
-    D_80126446 = 0;
+    gCreditUsed2 = 0;
     gCreditsUsed = 0;
     gDemoMode = 1;
     ClearVersusRecords();
@@ -168,7 +168,7 @@ void main(void) {
     }
 }
 
-extern s16 D_801263F8;
+extern s16 gBootTimer;
 extern s16 gGameMode;
 extern s16 gModeStep;
 
@@ -178,10 +178,10 @@ void UpdateBootMode(void) {
     switch (gModeStep) {
     case 0:
         gModeStep++;
-        D_801263F8 = 0;
+        gBootTimer = 0;
         break;
     case 1:
-        if (D_801263F8++ >= 0) {
+        if (gBootTimer++ >= 0) {
             gModeStep++;
         }
         break;
@@ -267,11 +267,11 @@ void ShowPostHex(s32 value) {
     }
 }
 
-extern s32 D_800B74A8;
+extern s32 gPostLedCount;
 
 /* Lights one bit of the POST debug display port (0x1F802041), sweeping back and forth. */
 void SweepPostLed(void) {
-    s32 n = D_800B74A8++;
+    s32 n = gPostLedCount++;
     s32 i = (n >> 2) & 7;
 
     if (i >= 4) {

@@ -12,8 +12,8 @@ No game data here. You need your own disc.
 
 ## Names
 
-663 of 729 functions and 467 globals have names. 66 functions and 430 globals are still `func_XXXXXXXX` / `D_XXXXXXXX`,
-mostly empty stubs, small CPU opponent checks, and the insides of larger structures.
+697 of 729 functions and about 845 globals have names. 32 functions and 44 globals are still `func_XXXXXXXX` /
+`D_XXXXXXXX`: 30 of those functions are empty, and of those globals 20 are tables no C code uses yet and 13 are written but never read.
 
 - Functions are `PascalCase`, globals `gCamelCase`.
 - Names that the game's own debug messages give away are kept as they are: `start_cd_read_complex`, `ActInit`, `LoadTiz`,
@@ -25,13 +25,19 @@ mostly empty stubs, small CPU opponent checks, and the insides of larger structu
 - The entry function really was called `main`: with that name GCC adds the `__main` call the original has.
 - `include/fighter.h` has the shared structs, with offsets and comments: `Fighter`, `Motion` (a move), `Cancel`,
   `HitReaction`, and `Cpu`. Some files keep a smaller local version, because the original only matches with other types.
-- Struct members are `camelCase`. About 60 are still `fXX` (their offset, purpose unknown); `pXX` is padding.
-- About 150 accesses still use a raw offset (`M2C_FIELD(p, s16 *, 0x10)` or `*(s16 *) ((s8 *) p + 0x10)`), mostly
-  drawing packets, file headers, the GPU driver table, and the movie player.
+- Struct members are `camelCase`. About 15 are still `fXX` (their offset, purpose unknown); `pXX` is padding.
+- Fight flags have names in `include/fighter.h`: `GUARD_*` and `STANCE_*`, `STATE_*`, `ATTACK_*`. `STATE_GO`, `STATE_BACK`,
+  `STATE_LOW`, `STATE_SPECIAL` and the attack ranges come from the game's debug text. State bits 0x1000 and 0x2000 are unknown.
+- 9 accesses still use a raw offset (`M2C_FIELD(p, s16 *, 0x10)` or `*(s16 *) ((s8 *) p + 0x10)`). Some others index an
+  object as a plain array (`p[10]`).
+- `gCommandN` is the button sequence for command `-N` in a move's cancel list.
+- `gBootResult0` to `4` are read from 0x80140000 at startup. Three of them decide the Devil unlock; what writes them is not in this
+  program.
 - Least certain members: `headX/Y/Z`, `throwEscapeChance`, `mashLeft`, `idleMoveChance`, `spacingTime`, `hasFallen`.
 
 To add names, put `ADDRESS Name` lines in a file, run `python3 tools/rename.py FILE`, then `python3 build.py --split`.
-It must print `OK`. That proves nothing broke, not that a name is right.
+It must print `OK`. That proves nothing broke, not that a name is right. If the sizes differ, splat now leaves a table to a
+function that is already in C: add `// force_not_migration:True` to its line in `symbol_addrs.txt` and an `INCLUDE_RODATA`.
 For struct members, put `FILE STRUCT OLD NEW` lines in a file and run `python tools/fields.py FILE` (needs clang), then
 `python3 build.py`. Members of the shared structs are used in many files, so list each file that uses them, and edit
 `include/fighter.h` by hand.
@@ -58,7 +64,8 @@ After editing `tekken.yaml` or `symbol_addrs.txt`, run `python3 build.py --split
 
 `permute.py` finds C that compiles to the right bytes, not C anyone would write. Run `tidy.py` on its output, then
 rewrite what is left by hand. None of its `new_var` copies remain. A few odd shapes stay because no cleaner match was
-found: three `do { } while (0)` blocks. 24 functions still use `goto`; most were not tried without it. No m2c-style names (`temp_v0`, `arg0`, `sp10`) are left.
+found: three `do { } while (0)` blocks. 18 functions still use `goto`: without it most did not
+match, and in the GTE loops, `TestHits`, `ReadCdFile` and `LoadStage` it looks deliberate. No m2c-style names (`temp_v0`, `arg0`, `sp10`) are left.
 
 ### Shapes that matter with this compiler
 

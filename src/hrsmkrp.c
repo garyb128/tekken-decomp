@@ -42,12 +42,12 @@ void ReplaySmoke(step) s16 step; {
     DrawSmoke(step);
 }
 
-extern s16 D_800174BC[];
+extern s16 gShakeTable[];
 extern s16 *gShakePtr;
 extern s16 gShakeOn;
 
 void InitCameraShake(void) {
-    gShakePtr = &D_800174BC;
+    gShakePtr = &gShakeTable;
     gShakeOn = 0;
 }
 
@@ -73,7 +73,7 @@ void UpdateCameraShake(void) {
         d = *gShakePtr;
         gShakePtr++;
         if (d == -0x8000) {
-            gShakePtr = D_800174BC;
+            gShakePtr = gShakeTable;
             gShakeOn = 0;
             d = 0;
         }
@@ -83,24 +83,24 @@ void UpdateCameraShake(void) {
     }
 }
 
-extern s32 D_800B7C8C;
-extern s32 D_8012733C;
-extern s32 D_801273B0;
+extern s32 gPadEdgePrev;
+extern s32 gPadEdgeHeld;
+extern s32 gPadEdgePressed;
 
-void func_8005F344(void) {
-    D_8012733C = 0;
-    D_801273B0 = 0;
-    D_800B7C8C = 0;
+void ResetPadEdge(void) {
+    gPadEdgeHeld = 0;
+    gPadEdgePressed = 0;
+    gPadEdgePrev = 0;
 }
 
-void func_8005F364(s32 now) {
-    s32 old = D_800B7C8C;
+void UpdatePadEdge(s32 now) {
+    s32 old = gPadEdgePrev;
 
-    D_800B7C8C = D_8012733C = now;
-    D_801273B0 = (now ^ old) & now;
+    gPadEdgePrev = gPadEdgeHeld = now;
+    gPadEdgePressed = (now ^ old) & now;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/hrsmkrp", D_800174BC);
+INCLUDE_RODATA("asm/nonmatchings/hrsmkrp", gShakeTable);
 
 extern s32 gRandSeed;
 

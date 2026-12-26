@@ -84,9 +84,9 @@ void InitSmoke(void) {
     }
 }
 
-extern s32 D_80017440;
-extern s16 D_80017442[];
-extern s32 D_80017444;
+extern s32 gSmokeOffsets;
+extern s16 gSmokeOffsetsY[];
+extern s32 gSmokeOffsetsZ;
 
 typedef struct { s16 unk0, on, unk4[5], frame, unk10, unk12; u16 texX, texY, texX2, texY2; s16 unk1C[2]; s32 x, y, z; } SmokePuff;
 typedef struct { s16 unk0; u16 texX; s32 x, y, z; } SmokeSource;
@@ -103,9 +103,9 @@ void StartSmokePuff(SmokeSource *source, SmokePuff *puff, s32 index) {
     puff->texX = texX;
     puff->texX2 = texX;
     puff->texY2 = puff->texY;
-    puff->x = (*(s16 *) ((s8 *) &D_80017440 + offset) << 7) + source->x;
-    puff->y = (*(s16 *) ((s8 *) D_80017442 + offset) << 7) + source->y;
-    puff->z = (*(s16 *) ((s8 *) &D_80017444 + offset) << 7) + source->z;
+    puff->x = (*(s16 *) ((s8 *) &gSmokeOffsets + offset) << 7) + source->x;
+    puff->y = (*(s16 *) ((s8 *) gSmokeOffsetsY + offset) << 7) + source->y;
+    puff->z = (*(s16 *) ((s8 *) &gSmokeOffsetsZ + offset) << 7) + source->z;
 }
 
 typedef struct { s16 on, pad; s32 x, y, z; u8 rest[840]; } Effect;
@@ -220,6 +220,6 @@ void StopSmokeRecording(void) {
     gSmokeRecording = 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/hrefctrp", D_80017440);
+INCLUDE_RODATA("asm/nonmatchings/hrefctrp", gSmokeOffsets);
 
-INCLUDE_RODATA("asm/nonmatchings/hrefctrp", D_80017444);
+INCLUDE_RODATA("asm/nonmatchings/hrefctrp", gSmokeOffsetsZ);

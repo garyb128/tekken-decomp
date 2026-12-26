@@ -16,7 +16,7 @@ void FlushImageQueue(void) {
             q++;
             break;
         case 2:
-            MoveImage(&q->data, M2C_FIELD(q, u16 *, 12), M2C_FIELD(q, u16 *, 14));
+            MoveImage(&q->data, ((u16 *) q)[6], ((u16 *) q)[7]);
             q++;
             break;
         case 3:

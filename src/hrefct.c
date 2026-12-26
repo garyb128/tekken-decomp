@@ -3,67 +3,64 @@
 
 s32 LoadTintedTims();
 typedef struct { u16 clutX, clutY, texX, texY; } Pt4;
-extern const Pt4 D_80017338[][4];
-extern s32 D_800A0814;
-extern s16 D_800A081A[];
+extern const Pt4 gEffectRects[][4];
+extern s32 gEffectTints;
+extern s16 gEffectTintClutY[];
 
-void LoadEffectTexture(void *p, s32 buffer) {
-    s32 result;
-
-    result = M2C_FIELD(p, s16 *, 0x14) * 0x14;
-    LoadTintedTims(buffer, D_80017338[M2C_FIELD(p, s16 *, 0)], (s8 *) &D_800A0814 + result, *(s16 *) ((s8 *) D_800A081A + result));
+void LoadEffectTexture(s16 *p, s32 buffer) {
+    LoadTintedTims(buffer, gEffectRects[p[0]], &((s16 (*)[10]) &gEffectTints)[p[10]], ((s16 (*)[10]) gEffectTintClutY)[p[10]][0]);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/hrefct", D_80017338);
+INCLUDE_RODATA("asm/nonmatchings/hrefct", gEffectRects);
 
-INCLUDE_RODATA("asm/nonmatchings/hrefct", D_80017378);
+INCLUDE_RODATA("asm/nonmatchings/hrefct", gHitEffectRects);
 
 typedef struct { u8 b[0x28]; } Poly;
 typedef struct { s32 tim, pad[2]; s16 r[4]; } Tex;
 typedef struct { u8 p0[4]; u16 duration; s16 w, h; u16 abr; u8 pC[8]; } Mdl;
 typedef struct { s16 on; u8 pad[0x3A]; } Eff;
 typedef struct { u8 b[8]; } Rc;
-extern Rc D_80017378[];
+extern Rc gHitEffectRects[];
 extern Mdl gFighterEffectInfo[];
 extern Tex gCommonEffectInfo[];
-extern Tex D_800A09AC[];
+extern Tex gMetalHitEffectInfo[];
 extern s16 gNextHitEffect;
-extern s16 D_800B7C14;
-extern Eff D_800DCC12[];
-extern Poly D_800DCCC8[][3];
+extern s16 gHasMetalFighter;
+extern Eff gHitEffectsOn[];
+extern Poly gHitEffectPolys[][3];
 extern Mdl *gHitEffectInfo[][4];
-extern Tex *D_800DCDD8[];
+extern Tex *gHitEffectTims[];
 
 void InitHitEffects(Fighter *a, Fighter *b) {
     s16 i, j;
     Fighter *f;
 
     ResetGraph(1);
-    D_800B7C14 = 0;
+    gHasMetalFighter = 0;
     for (i = 0, f = a; i < 2; i++, f = b) {
         if ((u16) f->id_model > 16) {
             printf("Error! in hrefct.c line:%d\nplayer buf's id_model too large(%d)", 0x20F, f->id_model);
         }
         if (f->id_model == 3 || f->id_model == 11) {
-            D_800B7C14 = 1;
+            gHasMetalFighter = 1;
         }
         gHitEffectInfo[i][0] = &gFighterEffectInfo[f->id_model];
     }
     for (j = 0; j < 4; j++) {
-        if (D_800B7C14 == 1 && j == 0) {
-            LoadTintedTims(D_800A09AC[0].tim, D_80017378, D_800A09AC[0].r, D_800A09AC[0].r[3]);
-            D_800DCDD8[0] = D_800A09AC;
+        if (gHasMetalFighter == 1 && j == 0) {
+            LoadTintedTims(gMetalHitEffectInfo[0].tim, gHitEffectRects, gMetalHitEffectInfo[0].r, gMetalHitEffectInfo[0].r[3]);
+            gHitEffectTims[0] = gMetalHitEffectInfo;
         } else {
-            LoadTintedTims(gCommonEffectInfo[j].tim, &D_80017378[j], gCommonEffectInfo[j].r, gCommonEffectInfo[j].r[3]);
-            D_800DCDD8[j] = &gCommonEffectInfo[j];
+            LoadTintedTims(gCommonEffectInfo[j].tim, &gHitEffectRects[j], gCommonEffectInfo[j].r, gCommonEffectInfo[j].r[3]);
+            gHitEffectTims[j] = &gCommonEffectInfo[j];
         }
     }
     gNextHitEffect = 0;
     for (j = 0; j < 2; j++) {
         Poly *p;
 
-        for (i = 0, p = D_800DCCC8[j]; i < 3; i++, p++) {
-            D_800DCC12[i].on = 0;
+        for (i = 0, p = gHitEffectPolys[j]; i < 3; i++, p++) {
+            gHitEffectsOn[i].on = 0;
             SetPolyFT4(p);
             SetSemiTrans(p, 1);
             SetShadeTex(p, 1);
@@ -72,14 +69,14 @@ void InitHitEffects(Fighter *a, Fighter *b) {
 }
 
 extern s16 gNextHitEffect;
-extern Eff D_800DCC12[];
+extern Eff gHitEffectsOn[];
 
 void ClearHitEffects(void) {
     s16 i;
 
     gNextHitEffect = 0;
     for (i = 0; i < 3; i++) {
-        D_800DCC12[i].on = 0;
+        gHitEffectsOn[i].on = 0;
     }
 }
 
@@ -88,7 +85,7 @@ typedef struct { u16 tick, p2, duration, w, h, cellWidth, columns, column, rows,
 void InitEffect(Dst *o, s32 a, s32 b) {
     Dst *p = o;
     Mdl *q = gHitEffectInfo[a][b];
-    const Pt4 *r = D_80017338[a] + b;
+    const Pt4 *r = gEffectRects[a] + b;
     s16 n;
 
     p->tick = 0;
@@ -145,13 +142,13 @@ void StartHitEffect(s32 a, s32 no, Pos_DD08 *p) {
     e->side = (u32) ((p->z - p->c - gCameraZ) * (x - gCameraX) + (gCameraX - (x - p->a)) * (p->z - gCameraZ)) >> 31;
 }
 
-void StartDamageEffect(a, b, c, p) s16 a; s32 b; s16 c; void *p; {
+void StartDamageEffect(a, b, c, p) s16 a; s32 b; s16 c; s16 *p; {
     StartHitEffect(2, 0, p);
     RecordHitEffect(2, 0, p);
     if (a >= 0x15) {
-        M2C_FIELD(p, s16 *, 0x10) = 0;
-        M2C_FIELD(p, s16 *, 0x12) = 0;
-        M2C_FIELD(p, s16 *, 0x14) = 0;
+        p[8] = 0;
+        p[9] = 0;
+        p[10] = 0;
         StartHitEffect(c, 0, p);
         RecordHitEffect(c, 0, p);
     }
@@ -161,12 +158,12 @@ typedef struct { s16 x, y, z, pad; } Sv;
 typedef struct { s16 tick, age, duration, w, h, cellWidth, columns, column, rows, row, startTexX, startTexY, texX, texY, clutX, clutY; s32 x, y, z, dx, dy, dz; s16 side, abr; } Pt5;
 typedef struct { u32 tag; u32 rgb; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 p1; s16 x3, y3; u8 u3, v3; u16 p2; } Ft4;
 typedef struct { s32 length; u32 *org; } Draw5;
-extern const Sv D_800B7518;
+extern const Sv gEffectNoRotation;
 extern Draw5 *gOt;
 
 s16 DrawEffects(n, p, poly, flags) s16 n; Pt5 *p; Ft4 *poly; s32 flags; {
     s16 ret = 1;
-    Sv v = D_800B7518;
+    Sv v = gEffectNoRotation;
     Sv o;
     s16 i;
     s32 z, adv;
@@ -269,11 +266,11 @@ s16 DrawEffects(n, p, poly, flags) s16 n; Pt5 *p; Ft4 *poly; s32 flags; {
 
 s16 DrawEffects();
 extern s32 gHitEffects;
-extern Poly D_800DCCC8[][3];
+extern Poly gHitEffectPolys[][3];
 extern s32 gActiveBuffer;
 
 void DrawHitEffects(s32 advance) {
-    DrawEffects(3, &gHitEffects, (s8 *) &D_800DCCC8 + (gActiveBuffer * 0x78), (advance << 0x10) != 0);
+    DrawEffects(3, &gHitEffects, (s8 *) &gHitEffectPolys + (gActiveBuffer * 0x78), (advance << 0x10) != 0);
 }
 
 typedef struct { s32 x, y, z; u16 a, b, c; u8 r, g; } Ent;

@@ -14,68 +14,68 @@ void DebugPrint(void) {
 void func_80076908(void) {
 }
 
-extern s32 D_8001CBDC;
-extern s32 D_800B77C0;
-extern s32 D_800B77C8;
-extern s32 D_800B77CC;
-extern s32 D_800B77D4;
-extern s32 D_800B77DC;
-extern s32 D_800B77E0;
-extern s32 D_800B77E8;
-extern s32 D_800B77EC;
-extern s32 D_800B77F4;
-extern s32 D_800B77FC;
-extern s32 D_800B7804;
+extern s32 sDebugDefault;
+extern s32 sDebugPos;
+extern s32 sDebugGo;
+extern s32 sDebugBack;
+extern s32 sDebugLow;
+extern s32 sDebugSpecial;
+extern s32 sDebugDown;
+extern s32 sDebugHigh;
+extern s32 sDebugNear;
+extern s32 sDebugMid;
+extern s32 sDebugFar;
+extern s32 sDebugMarked;
 extern Fighter gFighters[];
 
 void DebugShowFighterState(s32 x, s32 y, s32 side) {
     u16 state = gFighters[side].stateFlags;
     s16 attack;
 
-    ((s32 (*)()) DebugPrint)(&D_800B77C0, x, y);
+    ((s32 (*)()) DebugPrint)(&sDebugPos, x, y);
     if (state & 0xFF00) {
-        if (state & 0x100) {
-            ((s32 (*)()) DebugPrint)(&D_800B77C8);
+        if (state & STATE_GO) {
+            ((s32 (*)()) DebugPrint)(&sDebugGo);
         }
-        if (state & 0x200) {
-            ((s32 (*)()) DebugPrint)(&D_800B77CC);
+        if (state & STATE_BACK) {
+            ((s32 (*)()) DebugPrint)(&sDebugBack);
         }
-        if (state & 0x400) {
-            ((s32 (*)()) DebugPrint)(&D_800B77D4);
+        if (state & STATE_LOW) {
+            ((s32 (*)()) DebugPrint)(&sDebugLow);
         }
-        if (state & 0x800) {
-            ((s32 (*)()) DebugPrint)(&D_800B77DC);
+        if (state & STATE_SPECIAL) {
+            ((s32 (*)()) DebugPrint)(&sDebugSpecial);
         }
     } else {
-        ((s32 (*)()) DebugPrint)(&D_8001CBDC);
+        ((s32 (*)()) DebugPrint)(&sDebugDefault);
     }
-    if (state & 0x40) {
-        ((s32 (*)()) DebugPrint)(&D_800B77E0);
+    if (state & STANCE_DOWN) {
+        ((s32 (*)()) DebugPrint)(&sDebugDown);
     }
     attack = gFighters[side].attackFlags;
     if (attack != 0) {
-        ((s32 (*)()) DebugPrint)(&D_800B77C0, x, y + 1);
+        ((s32 (*)()) DebugPrint)(&sDebugPos, x, y + 1);
         if (attack & 0xFF00) {
-            if (attack & 0x100) {
-                ((s32 (*)()) DebugPrint)(&D_800B77D4);
+            if (attack & ATTACK_LOW) {
+                ((s32 (*)()) DebugPrint)(&sDebugLow);
             }
-            if (attack & 0x200) {
-                ((s32 (*)()) DebugPrint)(&D_800B77E8);
+            if (attack & ATTACK_HIGH) {
+                ((s32 (*)()) DebugPrint)(&sDebugHigh);
             }
-            if (attack & 0x400) {
-                ((s32 (*)()) DebugPrint)(&D_800B77EC);
+            if (attack & ATTACK_NEAR) {
+                ((s32 (*)()) DebugPrint)(&sDebugNear);
             }
-            if (attack & 0x800) {
-                ((s32 (*)()) DebugPrint)(&D_800B77F4);
+            if (attack & ATTACK_MID) {
+                ((s32 (*)()) DebugPrint)(&sDebugMid);
             }
-            if (attack & 0x1000) {
-                ((s32 (*)()) DebugPrint)(&D_800B77FC);
+            if (attack & ATTACK_FAR) {
+                ((s32 (*)()) DebugPrint)(&sDebugFar);
             }
-            if (attack & 0x2000) {
-                ((s32 (*)()) DebugPrint)(&D_800B77DC);
+            if (attack & ATTACK_SPECIAL) {
+                ((s32 (*)()) DebugPrint)(&sDebugSpecial);
             }
         } else {
-            ((s32 (*)()) DebugPrint)(&D_8001CBDC);
+            ((s32 (*)()) DebugPrint)(&sDebugDefault);
         }
         {
             Motion *m = gFighters[side].motion;
@@ -83,7 +83,7 @@ void DebugShowFighterState(s32 x, s32 y, s32 side) {
             s32 start = m->hitStart;
 
             if (frame >= start && m->hitEnd >= frame) {
-                ((s32 (*)()) DebugPrint)(&D_800B7804, m);
+                ((s32 (*)()) DebugPrint)(&sDebugMarked, m);
             }
         }
     }
@@ -120,13 +120,13 @@ void InitCpus(void) {
         q->comboLength = 0;
         q->comboCount = 0;
         q->foeMotion = 0;
-        q->f88 = 0x7FFF;
+        q->foeFrame = 0x7FFF;
         q->isGuarding = 0;
         q->reactWait = 0;
-        q->f54 = 0;
+        q->inSpecial = 0;
         q->script = 0;
-        q->fCC = i * 18 + 2;
-        q->fCE = 9;
+        q->debugX = i * 18 + 2;
+        q->debugY = 9;
         q->range = &gCharacterRanges[gCpuSelf->id_model];
         q->foeRange = &gCharacterRanges[gCpuFoe->id_model];
         q->skill = ChooseCpuSkill();
@@ -160,7 +160,7 @@ void UpdateCpu(void *side, u16 *held, u16 *pressed) {
 }
 
 extern u16 gDemoMode;
-extern u8 D_8012737C;
+extern u8 gArcadeCpuLevel;
 
 s32 ChooseCpuSkill(void) {
     s32 r;
@@ -169,8 +169,8 @@ s32 ChooseCpuSkill(void) {
         r = rand() * 9 / 32768 / 2 + 4;
     } else {
         r = 8;
-        if (D_8012737C < 9) {
-            r = D_8012737C;
+        if (gArcadeCpuLevel < 9) {
+            r = gArcadeCpuLevel;
         }
     }
     return r;
@@ -180,7 +180,7 @@ extern Cpu *gCpu;
 extern Fighter *gCpuSelf;
 extern Fighter *gCpuFoe;
 extern s32 gCpus;
-extern s32 D_800E70CC;
+extern s32 gCpu2;
 extern Fighter gFighters[];
 
 void SelectCpu(s32 p) {
@@ -191,15 +191,17 @@ void SelectCpu(s32 p) {
         return;
     }
     gCpuSelf = &gFighters[1];
-    gCpu = &D_800E70CC;
+    gCpu = &gCpu2;
     gCpuFoe = gFighters;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/code_800768F0", gCharacterRanges);
 
+INCLUDE_RODATA("asm/nonmatchings/code_800768F0", gCpuCommandBits);
+
 INCLUDE_RODATA("asm/nonmatchings/code_800768F0", gPadDirections);
 
-INCLUDE_RODATA("asm/nonmatchings/code_800768F0", D_8001CBDC);
+INCLUDE_RODATA("asm/nonmatchings/code_800768F0", sDebugDefault);
 
 typedef struct { u8 p[0x64]; u32 mashInterval; } Lvl;
 typedef struct { s32 player; u32 time; s32 timeLimit; u16 pad, fE; s32 command, f14, motion, frame, comboLength; u8 p24[0x68]; s32 isGuarding, reactWait; s32 script, range, foeRange; Lvl *skillTable; s32 pA4[7]; s32 attackDelay, pC4[3], skill; } Think;
@@ -223,7 +225,7 @@ s32 CpuThink(void) {
         CPU->pad = r;
         goto out;
     }
-    if ((gCpuSelf->stateFlags & 0x40) && gCpuSelf->mashLeft != 0) {
+    if ((gCpuSelf->stateFlags & STANCE_DOWN) && gCpuSelf->mashLeft != 0) {
         q = CPU->time / CPU->skillTable->mashInterval;
         n = q & 3;
         if (CPU->time % CPU->skillTable->mashInterval == 0) {
@@ -251,9 +253,9 @@ s32 CpuThink(void) {
     }
     CpuTrackMove();
     CpuBeginChoice();
-    switch (func_80079A94()) {
+    switch (CpuKeepGuarding()) {
     case 1:
-        if (func_80078A8C() != 0) {
+        if (CpuAddQuickAttacks() != 0) {
             goto end;
         }
     case 2:
@@ -332,8 +334,8 @@ s32 CpuThink(void) {
         CPU->reactWait = 8;
         break;
     }
-    if (func_80078E44() != 0) {
-        func_80078E5C();
+    if (IsCpuInSpecial() != 0) {
+        CpuAddSpecials();
         goto end;
     }
     if (IsCpuInCombo() != 0) {
@@ -377,8 +379,8 @@ s32 CpuThink(void) {
         CPU->pad = r;
         goto out;
     }
-    if (func_800799CC() != 0) {
-        func_80079A00();
+    if (CpuWantsIdleMove() != 0) {
+        CpuAddIdleMoves();
     }
 end:
     if (gCpuPickCount == 0) {
@@ -439,24 +441,16 @@ end:
 void CpuSetAttackDelay();
 
 void CpuNoteMove(CpuOption *option) {
-    Motion *motion;
+    Motion *motion = option->motion;
 
-    motion = option->motion;
-    if (gCpu->f54 != 0) {
-        if (motion->hitStart != 0) {
-            if (motion->attackFlags & 0x2000) {
-                gCpu->f54 = 0;
-            }
-            goto block_4;
-        }
-    } else {
-block_4:
-        if (motion->hitStart != 0) {
-            CpuSetAttackDelay();
-        }
+    if (gCpu->inSpecial != 0 && motion->hitStart != 0 && (motion->attackFlags & ATTACK_SPECIAL)) {
+        gCpu->inSpecial = 0;
     }
-    if ((gCpuSituation.c != 0) && (motion->stateFlags & 0x800)) {
-        gCpu->f54 = 1;
+    if (motion->hitStart != 0) {
+        CpuSetAttackDelay();
+    }
+    if (gCpuSituation.c != 0 && (motion->stateFlags & STATE_SPECIAL)) {
+        gCpu->inSpecial = 1;
     }
 }
 
@@ -487,7 +481,7 @@ loop:
 
 typedef struct { u8 p0[0x70]; s32 f70; } SubA;
 typedef struct { u8 p0[0xC]; u16 pad; u8 pE[0x86]; u8 *script; u8 p98[8]; SubA *skillTable; } Voc;
-extern const u16 D_8001CBB4[];
+extern const u16 gCpuCommandBits[];
 extern u16 gPadDirections[];
 
 u16 CpuCommandToPad(a) s16 a; {
@@ -498,7 +492,7 @@ u16 CpuCommandToPad(a) s16 a; {
     if (!(a & 0xC000)) {
         bits = a >> 5 & 0x1FF;
         for (i = 9; i > 0; i--) {
-            if (bits & D_8001CBB4[i]) {
+            if (bits & gCpuCommandBits[i]) {
                 break;
             }
         }
@@ -548,12 +542,12 @@ s32 CpuFillInputHistory(s16 *buf) {
         p++;
     }
     p--;
-    r = CpuButtonsToPad(M2C_FIELD(p, s8 *, 1));
+    r = CpuButtonsToPad(((s8 *) p)[1]);
     r = gPadDirections[*p & 0xF] + r;
     i = gCpuSelf->inputPos;
     p--;
     while (buf != p) {
-        M2C_FIELD((u8 *) gCpuSelf + i, u8 *, OFFSET(Fighter, inputLog[0])) = *p;
+        gCpuSelf->inputLog[i] = *p;
         p--;
         i = i != 0 ? i - 1 : 0x3B;
     }
@@ -561,19 +555,19 @@ s32 CpuFillInputHistory(s16 *buf) {
 }
 
 typedef struct { s32 v; } Sf;
-extern Sf D_800E71BC;
+extern Sf gCpuSameMove;
 void CpuListCombos();
-void func_80077B7C();
+void CpuListSpecials();
 
 void CpuTrackMove(void) {
     if (gCpuSelf->motion != gCpu->motion || gCpuSelf->frame < gCpu->frame) {
-        D_800E71BC.v = 0;
+        gCpuSameMove.v = 0;
         gCpu->motion = gCpuSelf->motion;
         CpuListCombos();
-        func_80077B7C();
+        CpuListSpecials();
         gCpu->reactWait = 0;
     } else {
-        D_800E71BC.v = 1;
+        gCpuSameMove.v = 1;
     }
     gCpu->frame = gCpuSelf->frame;
 }
@@ -619,18 +613,18 @@ void CpuListCombos(void) {
 
 extern void **gMotions[];
 
-void func_80077B7C(void) {
-    void **out = *(u8 * *) &gCpu + 0x5C;
+void CpuListSpecials(void) {
+    Cancel **out = gCpu->specials;
     s32 n = 0;
 
-    if (((Cpu *) (*(u8 * *) &gCpu))->f54 != 0) {
-        s16 *t = (s16 *) ((Motion *) ((Cpu *) (*(u8 * *) &gCpu))->motion)->cancels;
+    if (gCpu->inSpecial != 0) {
+        Cancel *t = gCpu->motion->cancels;
 
         if (t != 0) {
-            for (; *t != -1; t += 5) {
-                Motion *k = gMotions[gCpuSelf->player][((Cancel *) t)->target >> 6];
+            for (; t->command != -1; t++) {
+                Motion *k = gMotions[gCpuSelf->player][t->target >> 6];
 
-                if ((k->stateFlags & 0x800) || (k->hitStart != 0 && (k->attackFlags & 0x2000) && func_8007942C(k))) {
+                if ((k->stateFlags & STATE_SPECIAL) || (k->hitStart != 0 && (k->attackFlags & ATTACK_SPECIAL) && CanMoveHitFoe(k))) {
                     *out = t;
                     n++;
                     out++;
@@ -640,11 +634,11 @@ void func_80077B7C(void) {
                 }
             }
             if (n == 0) {
-                gCpu->f54 = 0;
+                gCpu->inSpecial = 0;
             }
         }
     }
-    gCpu->f58 = n;
+    gCpu->specialCount = n;
     for (; n < 10; n++) {
         *out++ = 0;
     }
@@ -682,7 +676,7 @@ extern s16 gCpuMoves;
             h->m = m;                                                                            \
             h->b = b = m->stateFlags >> 11 & 1;                                                         \
             n++;                                                                                 \
-            if (m->hitStart != 0 && m->attackFlags & 0x2000) {                                                \
+            if (m->hitStart != 0 && m->attackFlags & ATTACK_SPECIAL) {                                                \
                 h->b = b += 2;                                                                   \
             }                                                                                    \
             h++;                                                                                 \
@@ -731,7 +725,7 @@ void CpuCheckFoe(void) {
 }
 
 typedef struct { u8 p0[0x36]; u16 stateFlags; u8 attackFlags; } Dc_8180;
-extern struct { u32 a; } D_800E71B0;
+extern struct { u32 a; } gCpuDistanceStep;
 extern u16 gCpuRange;
 
 void CpuCheckSituation(void) {
@@ -741,12 +735,12 @@ void CpuCheckSituation(void) {
     u16 *w;
     u8 k;
 
-    D_800E71B0.a = m / 100;
-    if (D_800E71B0.a > 31) {
-        D_800E71B0.a = 31;
+    gCpuDistanceStep.a = m / 100;
+    if (gCpuDistanceStep.a > 31) {
+        gCpuDistanceStep.a = 31;
     }
     n = m;
-    if (((Dc_8180 *) gCpuFoe)->stateFlags & 0x200) {
+    if (((Dc_8180 *) gCpuFoe)->stateFlags & STATE_BACK) {
         n += 0x100;
     }
     w = gCpu->range;
@@ -795,25 +789,25 @@ void CpuCheckSituation(void) {
 
 typedef struct { u8 p0[4]; s32 time, timeLimit; u8 pC[0x1B8]; s32 life; } Pl;
 typedef struct { u16 a, b; } Rk;
-extern u16 D_800E71B6;
-extern u16 D_800E71B8;
-extern const Rk D_8001CC74[];
+extern u16 gCpuKeepScale;
+extern u16 gCpuSpacingSpread;
+extern const Rk gCautionTable[];
 
 void CpuUpdateCaution(void) {
     if (((Pl *) gCpuFoe)->life < ((Pl *) gCpuSelf)->life) {
-        D_800E71B6 = 100;
-        D_800E71B8 = 100;
+        gCpuKeepScale = 100;
+        gCpuSpacingSpread = 100;
     } else {
         u16 r = ((Pl *) gCpu)->time * 100 / (u32) ((Pl *) gCpu)->timeLimit;
         s32 i;
 
-        D_800E71B8 = 100 - r;
+        gCpuSpacingSpread = 100 - r;
         for (i = 0; i < 8; i++) {
-            if (r < D_8001CC74[i].a) {
+            if (r < gCautionTable[i].a) {
                 break;
             }
         }
-        D_800E71B6 = D_8001CC74[i].b;
+        gCpuKeepScale = gCautionTable[i].b;
     }
 }
 
@@ -828,34 +822,34 @@ s32 IsForwardDash(CpuOption *option) {
 }
 
 s32 IsStanding(CpuOption *option) {
-    return (u32) (((u8) ((Motion *) option->motion)->stateFlags) - 0x10) < 2U;
+    return (u32) (((u8) ((Motion *) option->motion)->stateFlags) - STANCE_STAND) < 2U;
 }
 
 s32 IsStandGuard(CpuOption *option) {
-    return ((u8) ((Motion *) option->motion)->stateFlags) == 0x11;
+    return ((u8) ((Motion *) option->motion)->stateFlags) == (STANCE_STAND | GUARD_STAND);
 }
 
 s32 IsCrouchGuard(CpuOption *option) {
-    return ((u8) ((Motion *) option->motion)->stateFlags) == 0x22;
+    return ((u8) ((Motion *) option->motion)->stateFlags) == (STANCE_CROUCH | GUARD_CROUCH);
 }
 
-s32 func_8007853C(CpuOption *option) {
+s32 IsJump(CpuOption *option) {
     return option->motion->airStart != 0 && option->motion->hitStart == 0;
 }
 
-s32 func_80078568(CpuOption *option) {
+s32 IsSpecial(CpuOption *option) {
     Motion *m = option->motion;
 
-    return (m->stateFlags & 0x800) || (m->hitStart != 0 && (m->attackFlags & 0x2000));
+    return (m->stateFlags & STATE_SPECIAL) || (m->hitStart != 0 && (m->attackFlags & ATTACK_SPECIAL));
 }
 
-s32 func_800785B4(CpuOption *option) {
-    return ((Motion *) option->motion)->stateFlags & 0x800;
+s32 IsSpecialState(CpuOption *option) {
+    return ((Motion *) option->motion)->stateFlags & STATE_SPECIAL;
 }
 
 s32 IsMoveInRange();
 
-s32 func_800785C8(CpuOption *option) {
+s32 IsThrow(CpuOption *option) {
     Motion *m = option->motion;
     s32 r = 0;
 
@@ -865,14 +859,14 @@ s32 func_800785C8(CpuOption *option) {
     return r;
 }
 
-s32 func_8007942C();
+s32 CanMoveHitFoe();
 
-s32 func_80078640(CpuOption *option) {
+s32 CanOptionHitFoe(CpuOption *option) {
     Motion *m = option->motion;
     s32 r = 0;
 
-    if (m->hitStart != 0 && !(m->stateFlags & 0x200)) {
-        r = func_8007942C(m) != 0;
+    if (m->hitStart != 0 && !(m->stateFlags & STATE_BACK)) {
+        r = CanMoveHitFoe(m) != 0;
     }
     return r;
 }
@@ -882,41 +876,41 @@ s32 IsFasterAttack(CpuOption *option) {
     Motion *m = option->motion;
     s32 r = 0;
 
-    if (m->hitStart != 0 && m->hitStart < gCpuFoeInfo.d && !(m->stateFlags & 0x200)) {
-        r = func_8007942C(m, 0) != 0;
+    if (m->hitStart != 0 && m->hitStart < gCpuFoeInfo.d && !(m->stateFlags & STATE_BACK)) {
+        r = CanMoveHitFoe(m, 0) != 0;
     }
     return r;
 }
 
-s32 func_800786F8(CpuOption *option) {
+s32 IsQuickAttack(CpuOption *option) {
     Motion *m = option->motion;
     s16 start = m->hitStart;
     s32 r = 0;
 
-    if (m->airStart == 0 && !(m->stateFlags & 0x200) && start != 0) {
+    if (m->airStart == 0 && !(m->stateFlags & STATE_BACK) && start != 0) {
         r = start < gCpuFoeInfo.d;
     }
     return r;
 }
 
-s32 func_80078748(CpuOption *a) {
+s32 IsUsefulAttack(CpuOption *a) {
     Motion *k = a->motion;
     s16 v = *(s16 *) a->cancel;
     u16 key = k->stateFlags;
     s32 r = 0;
 
-    if (v == -2 || (key & 0x800)
-        || ((key & 0xFF) - 0x10U < 2 && ((u8) gCpuFoe->stateFlags == 0x20 || (u8) gCpuFoe->stateFlags == 0x22))
-        || (k->hitStart != 0 && ((k->airStart == 0 && (key & 0x100)) || (!(key & 0x200) && func_8007942C(k))))) {
+    if (v == -2 || (key & STATE_SPECIAL)
+        || ((key & 0xFF) - STANCE_STAND < 2U && ((u8) gCpuFoe->stateFlags == STANCE_CROUCH || (u8) gCpuFoe->stateFlags == (STANCE_CROUCH | GUARD_CROUCH)))
+        || (k->hitStart != 0 && ((k->airStart == 0 && (key & STATE_GO)) || (!(key & STATE_BACK) && CanMoveHitFoe(k))))) {
         r = 1;
     }
     return r;
 }
 
-s32 func_8007880C(CpuOption *option) {
+s32 IsSpecialMove(CpuOption *option) {
     Motion *m = option->motion;
 
-    return (m->stateFlags & 0x800) || (m->hitStart != 0 && (m->attackFlags & 0x2000));
+    return (m->stateFlags & STATE_SPECIAL) || (m->hitStart != 0 && (m->attackFlags & ATTACK_SPECIAL));
 }
 
 s32 IsNextComboMove(CpuOption *option) {
@@ -932,7 +926,7 @@ s32 IsNextComboMove(CpuOption *option) {
     return r;
 }
 
-s32 func_800788CC(CpuOption *option) {
+s32 IsIdleMove(CpuOption *option) {
     s16 id = option->cancel->command;
     s32 r = 0;
 
@@ -975,14 +969,14 @@ s32 AreFightersTouching(void) {
 }
 
 void CpuAddMoves();
-s32 func_800786F8();
+s32 IsQuickAttack();
 
-s32 func_80078A8C(void) {
+s32 CpuAddQuickAttacks(void) {
     s32 cpuPickCount;
 
     cpuPickCount = gCpuPickCount;
     if (AreFightersTouching() != 0) {
-        CpuAddMoves(&func_800786F8);
+        CpuAddMoves(&IsQuickAttack);
     }
     return gCpuPickCount - cpuPickCount;
 }
@@ -995,9 +989,9 @@ s32 CpuReactToAttack(void) {
     u8 *k;
     Fighter *p;
 
-    if (gCpuFoeInfo.c != 0 && gCpuSituation.a == 0 && !(gCpuFoe->attackFlags & 0x200)) {
+    if (gCpuFoeInfo.c != 0 && gCpuSituation.a == 0 && !(gCpuFoe->attackFlags & ATTACK_HIGH)) {
         p = gCpuFoe;
-    if ((M2C_FIELD(p, s32 *, OFFSET(Fighter, attackFlags)) & 0x33) == 0x30 || ((k = (u8 *) p->nextMotion) != 0 && k[0x20] != 0 && (M2C_FIELD(k, u16 *, 0x28) & 0x30) == 0x30 && (p->attackFlags & 3) == 0)) {
+    if ((M2C_FIELD(p, s32 *, OFFSET(Fighter, attackFlags)) & 0x33) == 0x30 || ((k = (u8 *) p->nextMotion) != 0 && k[0x20] != 0 && (M2C_FIELD(k, u16 *, 0x28) & 0x30) == 0x30 && (p->attackFlags & GUARDS) == 0)) {
         if (gCpuRange < 2) {
             r = 3;
         } else {
@@ -1005,7 +999,7 @@ s32 CpuReactToAttack(void) {
 
             k = (u8 *) q->range;
             q->attackDelay = 0;
-            q->f54 = 0;
+            q->inSpecial = 0;
             if (gFightDistance >= M2C_FIELD(k, u16 *, 2) * 4 / 5) {
                 r = 4;
             }
@@ -1046,74 +1040,39 @@ s32 IsFoeAttackInRange(void) {
 s32 rand();
 
 s32 CpuAddGuards(void) {
-    int cpuPickCount;
-    s32 stateFlags;
-    s32 attackFlags;
-    cpuPickCount = gCpuPickCount;
-    stateFlags = (u8) gCpuSelf->stateFlags;
-    attackFlags = (u8) gCpuFoe->attackFlags;
-    if (attackFlags == 0x31)
-    {
-        goto block_11;
-    }
-    if (attackFlags >= 0x32)
-    {
-        goto block_5;
-    }
-    if (attackFlags == 0x20)
-    {
-        goto block_12;
-    }
-    if (attackFlags == 0x22)
-    {
-        goto block_7;
-    }
-    goto block_13;
-    block_5:
-    if (attackFlags == 0x32)
-    {
-        goto block_10;
-    }
+    s32 before = gCpuPickCount;
+    s32 state = (u8) gCpuSelf->stateFlags;
 
-    goto block_13;
-    block_7:
-    if (((u32) (stateFlags - 0x10)) < 2U)
-    {
-        goto block_12;
+    switch ((u8) gCpuFoe->attackFlags) {
+    case STANCE_CROUCH | GUARD_CROUCH:
+        if ((u32) (state - STANCE_STAND) >= 2 && (rand() & 1)) {
+            CpuAddMoves(&IsCrouchGuard);
+            CpuAddMoves(&IsBackDash);
+        }
+        CpuAddMoves(&IsStanding);
+        break;
+    case STANCES_UP | GUARD_CROUCH:
+        CpuAddMoves(&IsCrouchGuard);
+        break;
+    case STANCES_UP | GUARD_STAND:
+        CpuAddMoves(&IsStandGuard);
+        break;
+    case STANCE_CROUCH:
+        CpuAddMoves(&IsStanding);
+        break;
     }
-
-    if (!(rand(stateFlags) & 1))
-    {
-        goto block_12;
-    }
-    CpuAddMoves(&IsCrouchGuard);
-    CpuAddMoves(&IsBackDash);
-    goto block_12;
-    block_10:
-    CpuAddMoves(&IsCrouchGuard);
-
-    goto block_13;
-    block_11:
-    CpuAddMoves(&IsStandGuard);
-
-    goto block_13;
-    block_12:
-    CpuAddMoves(&IsStanding);
-
-    block_13:
-    return gCpuPickCount - cpuPickCount;
-
+    return gCpuPickCount - before;
 }
 
-s32 func_80078E44(void) {
-    return gCpu->f54;
+s32 IsCpuInSpecial(void) {
+    return gCpu->inSpecial;
 }
 
-s32 func_80078E5C(void) {
+s32 CpuAddSpecials(void) {
     s32 cpuPickCount;
 
     cpuPickCount = gCpuPickCount;
-    CpuAddMoves((s32 *) &func_8007880C);
+    CpuAddMoves((s32 *) &IsSpecialMove);
     return gCpuPickCount - cpuPickCount;
 }
 
@@ -1121,7 +1080,7 @@ s32 IsCpuInCombo(void) {
     s32 r = 0;
 
     if (gCpu->comboPick >= 0) {
-        if (gCpuSelf->foeAngleAbs > 0x2000 || ((gCpuFoe->stateFlags & 0x40) && gCpuFoe->inAir == 0)) {
+        if (gCpuSelf->foeAngleAbs > 0x2000 || ((gCpuFoe->stateFlags & STANCE_DOWN) && gCpuFoe->inAir == 0)) {
             gCpu->comboPick = -1;
         } else {
             r = 1;
@@ -1154,13 +1113,13 @@ s32 CpuAddStanding(void) {
     return gCpuPickCount - cpuPickCount;
 }
 
-s32 func_800785C8();
+s32 IsThrow();
 
-s32 func_80078FF0(void) {
+s32 CpuAddThrows(void) {
     s32 cpuPickCount;
 
     cpuPickCount = gCpuPickCount;
-    CpuAddMoves(&func_800785C8);
+    CpuAddMoves(&IsThrow);
     return gCpuPickCount - cpuPickCount;
 }
 
@@ -1191,7 +1150,7 @@ s32 CpuWantsAttack(void) {
         if (s != 0) {
             CC_90F4->attackDelay = CC_90F4->attackDelay * CC_90F4->skillTable[23] / 100;
         }
-        if (DC_90F4->stateFlags & 0x40) {
+        if (DC_90F4->stateFlags & STANCE_DOWN) {
             CC_90F4->attackDelay = CC_90F4->attackDelay * CC_90F4->skillTable[24] / 100;
         }
         if (CC_90F4->attackDelay <= 0) {
@@ -1209,11 +1168,11 @@ s32 CpuWantsAttack(void) {
     return r;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_800768F0", D_8001CC74);
+INCLUDE_RODATA("asm/nonmatchings/code_800768F0", gCautionTable);
 
 u32 CpuRoll();
 s32 rand();
-s32 func_80078748();
+s32 IsUsefulAttack();
 
 s32 CpuAddAttacks(void) {
     s32 before = gCpuPickCount;
@@ -1221,27 +1180,27 @@ s32 CpuAddAttacks(void) {
 
     if (gCpuFoeInfo.c != 0) {
         CpuAddFasterAttacks();
-    } else if ((u32) gCpu->skillTable[0x16] <= CpuRoll() || (gCpuFoe->stateFlags & 0x40)
-        || (u32) ((gCpuFoe->stateFlags & 0xFF) - 0x10) < 2 || func_80078FF0() == 0) {
-        if ((gCpuFoe->stateFlags & 0x40) && gCpuFoe->inAir == 0) {
-            CpuAddMoves((s32 *) &func_80078640);
-            CpuAddMoves((s32 *) &func_800785B4);
+    } else if ((u32) gCpu->skillTable[0x16] <= CpuRoll() || (gCpuFoe->stateFlags & STANCE_DOWN)
+        || (u32) ((gCpuFoe->stateFlags & 0xFF) - STANCE_STAND) < 2 || CpuAddThrows() == 0) {
+        if ((gCpuFoe->stateFlags & STANCE_DOWN) && gCpuFoe->inAir == 0) {
+            CpuAddMoves((s32 *) &CanOptionHitFoe);
+            CpuAddMoves((s32 *) &IsSpecialState);
         } else {
             choice = (rand() >> 3) & 7;
             switch (choice) {
             case 0:
             case 1:
             case 2:
-                CpuAddMoves((s32 *) &func_80078568);
+                CpuAddMoves((s32 *) &IsSpecial);
                 break;
             case 3:
             case 4:
-                CpuAddMoves((s32 *) &func_80078568);
+                CpuAddMoves((s32 *) &IsSpecial);
                 /* fallthrough */
             case 5:
             case 6:
             case 7:
-                CpuAddMoves(&func_80078748);
+                CpuAddMoves(&IsUsefulAttack);
                 break;
             }
         }
@@ -1249,45 +1208,30 @@ s32 CpuAddAttacks(void) {
     return gCpuPickCount - before;
 }
 
-s32 func_8007942C(void *p) {
-    void *q = *(void * *) &gCpuFoe;
-    s16 key = ((s16 *) p)[0x14];
+s32 CanMoveHitFoe(Motion *m) {
+    Fighter *foe = gCpuFoe;
+    s16 attack = m->attackFlags;
     s32 r = 0;
-    if ((((s16 *) q)[0x46] == 0) && (((u16 *) q)[0x1B] & 0x440))
-    {
-        if (func_800794CC(key))
-        {
-            if (key)
-            {
-                goto press;
-            }
-            else
-            {
-                goto press;
+
+    if (foe->inAir == 0 && (foe->stateFlags & (STATE_LOW | STANCE_DOWN))) {
+        if (CanHitDownedFoe(attack)) {
+            if (attack) {
+                goto check;
+            } else {
+                goto check;
             }
         }
-    }
-    else
-        if ((!(key & 0x100)) || (((u8 *) p)[0xD] == 0))
-    {
-        press:
-        r = IsMoveInRange(key);
-
+    } else if (!(attack & ATTACK_LOW) || m->airStart == 0) {
+    check:
+        r = IsMoveInRange(attack);
     }
     return r;
 }
 
-s32 func_800794CC(s32 a) {
-    s32 lim = (gCpu->skill + 1) * 10000 / 9;
+s32 CanHitDownedFoe(s32 attackFlags) {
+    s32 chance = (gCpu->skill + 1) * 10000 / 9;
 
-    if ((u32) CpuRoll() < (u32) lim) {
-        if (a & 0x100) {
-            goto yes;
-        }
-        return 0;
-    }
-    if ((a & 0xFF) == 0x31) {
-    yes:
+    if ((u32) CpuRoll() < (u32) chance ? (attackFlags & ATTACK_LOW) != 0 : (attackFlags & 0xFF) == (STANCES_UP | GUARD_STAND)) {
         return 1;
     }
     return 0;
@@ -1302,17 +1246,17 @@ s32 IsMoveInRange(attackFlags) s16 attackFlags; {
 s32 GetMoveRangeBits(s32 attackFlags, s32 useDefault) {
     u16 range = attackFlags & ~0xFF;
 
-    if (!(attackFlags & 0x1C00)) {
+    if (!(attackFlags & ATTACK_RANGES)) {
         if (useDefault != 0) {
-            range |= 0x1C00;
+            range |= ATTACK_RANGES;
         } else {
-            range |= 0xC00;
+            range |= ATTACK_NEAR | ATTACK_MID;
         }
     }
     return range & 0xFF00;
 }
 
-s32 func_800795F8(s32 attackFlags) {
+s32 GetAttackKind(s32 attackFlags) {
     return attackFlags & 0xFF00;
 }
 
@@ -1327,7 +1271,7 @@ s32 CpuChooseSpacing(void) {
     s32 lo, hi;
 
     ((CpuC *) gCpu)->spacingTime++;
-    if (gCpuSelf->stateFlags & 0x40) {
+    if (gCpuSelf->stateFlags & STANCE_DOWN) {
         if (gFightDistance < (CpuC *) gCpu->range->near || gFightDistance < (CpuC *) gCpu->foeRange->near) {
             r = 5;
         } else if (gFightDistance < (CpuC *) gCpu->range->far) {
@@ -1341,7 +1285,7 @@ s32 CpuChooseSpacing(void) {
         
     } else {
         a = gSinTable[((CpuC *) gCpu)->spacingTime * 0xC000 / 2400 & 0xFFF] * 384 / 4096;
-        a += ((CpuC *) gCpu)->range->keep * D_800E71B6 / 100;
+        a += ((CpuC *) gCpu)->range->keep * gCpuKeepScale / 100;
         d = *((CpuC *) gCpu)->skillTable->f68;
         if (d < 0) {
             d = -d;
@@ -1350,7 +1294,7 @@ s32 CpuChooseSpacing(void) {
         if (lo < 0) {
             lo = 0;
         }
-        hi = a + d * D_800E71B8 / 100;
+        hi = a + d * gCpuSpacingSpread / 100;
         if (gFightDistance + 0x200 < lo) {
             r = 1;
         } else if (gFightDistance < lo) {
@@ -1360,7 +1304,7 @@ s32 CpuChooseSpacing(void) {
         } else if (hi < gFightDistance) {
             r = 4;
         }
-        if (gCpuFoe->stateFlags & 0x40) {
+        if (gCpuFoe->stateFlags & STANCE_DOWN) {
             if (((CpuC *) gCpu)->attackDelay > 0) {
                 r = 4;
             } else {
@@ -1409,34 +1353,34 @@ s32 CpuAddForwardDash(void) {
     return gCpuPickCount - cpuPickCount;
 }
 
-s32 func_800799CC(void) {
+s32 CpuWantsIdleMove(void) {
     u32 idleMoveChance;
 
     idleMoveChance = gCpu->idleMoveChance;
     return CpuRoll() < idleMoveChance;
 }
 
-s32 func_800788CC();
+s32 IsIdleMove();
 
-s32 func_80079A00(void) {
+s32 CpuAddIdleMoves(void) {
     s32 cpuPickCount;
 
     cpuPickCount = gCpuPickCount;
     if (gCpuSituation.b != 0) {
         if (((u16) gCpuRange >= 2U) && (gCpuFoe->inAir == 0)) {
-            CpuAddMoves((s32 *) &func_80078640);
+            CpuAddMoves((s32 *) &CanOptionHitFoe);
         }
-        CpuAddMoves(&func_800788CC);
+        CpuAddMoves(&IsIdleMove);
     }
     return gCpuPickCount - cpuPickCount;
 }
 
-s32 func_80079A94(void) {
+s32 CpuKeepGuarding(void) {
     s32 r = 0;
 
     if (gCpu->isGuarding != 0 && gCpuFoeInfo.c != 0) {
         r = 5;
-        if (!(gCpuSelf->stateFlags & 0x40)) {
+        if (!(gCpuSelf->stateFlags & STANCE_DOWN)) {
             CpuRoll();
             r = 1;
         }
@@ -1500,12 +1444,12 @@ u16 GetCpuSidePad(void) {
 s32 InitCpxFiles();
 s32 InitMovies();
 s32 InitBgm();
-s32 func_8007BA40();
+s32 CopyBootResult();
 s32 MuteCd();
 s32 printf();
 s32 func_80086EB8();
 s32 func_80089144();
-extern s32 D_8001E030;
+extern s32 sCdReady;
 extern s32 gCdMode;
 
 void InitCd(void) {
@@ -1514,10 +1458,10 @@ void InitCd(void) {
     InitCpxFiles();
     InitMovies();
     InitBgm();
-    func_8007BA40();
+    CopyBootResult();
     MuteCd();
     gCdMode = 0;
-    printf(&D_8001E030);
+    printf(&sCdReady);
 }
 
 s32 CdSearchFile();

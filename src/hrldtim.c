@@ -15,7 +15,7 @@ s32 ReadTIM();
 s32 ResetGraph();
 s32 DrawSync();
 s32 LoadImage();
-extern s32 D_80017604;
+extern s32 sLoadTimError;
 
 typedef struct { u32 mode; s16 *crect; u32 *caddr; s16 *prect; u32 *paddr; u32 pad[5001]; } TimImage;
 
@@ -26,7 +26,7 @@ void LoadTimsAt(u32 *tim, s16 *offset) {
     ResetGraph(1);
     for (i = 0; *tim == 0x10; i++) {
         if (OpenTIM(tim) == -1) {
-            printf(&D_80017604, 0x30, i);
+            printf(&sLoadTimError, 0x30, i);
         }
         ReadTIM(&image);
         image.crect[0] += offset[0];
@@ -43,17 +43,17 @@ void LoadTimsAt(u32 *tim, s16 *offset) {
     }
 }
 
-extern RECT D_800B7520;
+extern RECT gStageTimRect;
 
 void LoadStageTims(s32 arc) {
-    RECT rect = D_800B7520;
+    RECT rect = gStageTimRect;
 
     ((s32 (*)()) LoadTimsAt)(arc, &rect);
 }
 
 typedef struct { u32 r : 5, g : 5, b : 5, p : 1; } Cl;
 typedef union { Cl c; u16 h; u32 w; } Cu;
-extern u8 D_80125A34;
+extern u8 gEffectTintOn;
 
 void LoadTintedTims(p, pos, mul, dark) u32 *p; s16 *pos; s16 *mul; s16 dark; {
     TIM_IMAGE tim;
@@ -68,7 +68,7 @@ void LoadTintedTims(p, pos, mul, dark) u32 *p; s16 *pos; s16 *mul; s16 dark; {
     u16 *q;
 
     ResetGraph(1);
-    if (D_80125A34 == 0) {
+    if (gEffectTintOn == 0) {
         dark = 0;
     }
     DecompressTim(p, buf);
@@ -83,7 +83,7 @@ void LoadTintedTims(p, pos, mul, dark) u32 *p; s16 *pos; s16 *mul; s16 dark; {
     y = y0;
     while (*p == 0x10) {
         if (OpenTIM(p) == -1) {
-            printf((const char *) &D_80017604, 0x92, idx);
+            printf((const char *) &sLoadTimError, 0x92, idx);
         }
         ReadTIM(&tim);
         if (first == 1) {
@@ -197,4 +197,4 @@ void SetOverheadCamera(Fighter *p) {
     SetCamera(camera);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/hrldtim", D_80017604);
+INCLUDE_RODATA("asm/nonmatchings/hrldtim", sLoadTimError);

@@ -5,7 +5,7 @@
 typedef struct { s16 m[3][3]; s32 t[3]; } MATRIX;
 extern MATRIX GsWSMATRIX;
 
-extern s32 D_800B79BC[][1], gReplayCharacters[][1];
+extern s32 gReplayCostumes[][1], gReplayCharacters[][1];
 
 extern u16 gPadPressed;
 extern u16 gPadHeld;
@@ -38,40 +38,36 @@ void EditDebugLevels(n) s16 n; {
 }
 
 typedef struct { s16 limit, value; } Step;
-extern Step D_80014FF4[];
-extern s16 D_80015000[];
+extern Step gHitMashLimits[];
+extern s16 gHitMashCounts[];
 
-s16 func_8004B53C(s32 fighter) {
-    Step *p = D_80014FF4;
+s16 GetHitMash(s32 fighter) {
+    Step *p = gHitMashLimits;
     s32 x = ((Fighter *) fighter)->damageTaken;
 
     while (p->limit < x && p->limit >= 0) {
         p++;
     }
-    return D_80015000[p->value];
+    return gHitMashCounts[p->value];
 }
 
 typedef struct { s16 lim, idx; } Step_B58C;
 typedef struct { u8 p0[0x2C]; u8 *motion; u8 p30[0x1C0]; s16 controller; } Ft;
-extern const Step_B58C D_80015008[];
-extern const s16 D_80015028[];
-extern s16 D_80127350[];
+extern const Step_B58C gThrowMashLimits[];
+extern const s16 gThrowMashCounts[];
+extern s16 gThrowDamages[];
 
-s16 func_8004B58C(Ft *p, Ft *q) {
+s16 GetThrowMash(Ft *p, Ft *q) {
     s16 v;
     const Step_B58C *t;
     s32 k;
 
-    D_80127350[(p->controller + 1) & 1] = v = q->motion[0xC];
-    t = D_80015008;
-    do {
-        if (t->lim >= v) {
-            goto out;
-        }
-    } while ((t++)->lim >= 0);
-    t--;
-out:
-    return D_80015028[t->idx];
+    gThrowDamages[(p->controller + 1) & 1] = v = q->motion[0xC];
+    t = gThrowMashLimits;
+    while (t->lim < v && t->lim >= 0) {
+        t++;
+    }
+    return gThrowMashCounts[t->idx];
 
 }
 
@@ -132,13 +128,13 @@ Rule *FindCancel(p, v, a, b) Rule *p; s16 v; s32 a; s32 b; {
     return p;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", D_80014FF4);
+INCLUDE_RODATA("asm/nonmatchings/code_8004B334", gHitMashLimits);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", D_80015000);
+INCLUDE_RODATA("asm/nonmatchings/code_8004B334", gHitMashCounts);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", D_80015008);
+INCLUDE_RODATA("asm/nonmatchings/code_8004B334", gThrowMashLimits);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", D_80015028);
+INCLUDE_RODATA("asm/nonmatchings/code_8004B334", gThrowMashCounts);
 
 extern u32 gFightDistance;
 extern u32 gRoundTimer;
@@ -152,7 +148,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
     switch (p->c) {
     case 1:
         r = 0;
-        if ((u32) p->a >= gFightDistance && b->inAir == 0 && !(b->stateFlags & 0x40) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs < 0x1555) {
+        if ((u32) p->a >= gFightDistance && b->inAir == 0 && !(b->stateFlags & STANCE_DOWN) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs < 0x1555) {
             if (b->frame > b->motion->hitEnd) {
                 r = 1;
             } else {
@@ -162,7 +158,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 2:
         r = 0;
-        if ((u32) p->a >= gFightDistance && b->inAir == 0 && (*(s32 *) &b->damage & 0x600000) == 0x200000 && a->foeAngleAbs < 0x1555 && b->foeAngleAbs < 0x1555) {
+        if ((u32) p->a >= gFightDistance && b->inAir == 0 && HAS_STANCE(b, STANCE_CROUCH) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs < 0x1555) {
             if (b->frame > b->motion->hitEnd) {
                 r = 1;
             } else {
@@ -172,7 +168,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 3:
         r = 0;
-        if ((u32) p->a >= gFightDistance && b->inAir == 0 && (*(s32 *) &b->damage & 0x600000) == 0x200000 && a->foeAngleAbs < 0x1555 && b->foeAngleAbs >= 0x7000) {
+        if ((u32) p->a >= gFightDistance && b->inAir == 0 && HAS_STANCE(b, STANCE_CROUCH) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs >= 0x7000) {
             if (b->frame > b->motion->hitEnd) {
                 r = 1;
             } else {
@@ -182,7 +178,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 4:
         r = 0;
-        if ((u32) p->a >= gFightDistance && b->inAir == 0 && (*(s32 *) &b->damage & 0x500000) == 0x100000 && a->foeAngleAbs < 0x1555 && b->foeAngleAbs < 0x1555) {
+        if ((u32) p->a >= gFightDistance && b->inAir == 0 && HAS_STANCE(b, STANCE_STAND) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs < 0x1555) {
             if (b->frame > b->motion->hitEnd) {
                 r = 1;
             } else {
@@ -192,7 +188,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 5:
         r = 0;
-        if ((u32) p->a >= gFightDistance && b->inAir == 0 && (*(s32 *) &b->damage & 0x500000) == 0x100000 && a->foeAngleAbs < 0x1555 && b->foeAngleAbs >= 0x6AAB) {
+        if ((u32) p->a >= gFightDistance && b->inAir == 0 && HAS_STANCE(b, STANCE_STAND) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs >= 0x6AAB) {
             if (b->frame > b->motion->hitEnd) {
                 r = 1;
             } else {
@@ -202,7 +198,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 6:
         r = 0;
-        if ((u32) p->a < gFightDistance || b->inAir != 0 || a->foeAngleAbs >= 0x1555 || b->foeAngleAbs >= 0x1555 || (b->stateFlags & 0x60)) {
+        if ((u32) p->a < gFightDistance || b->inAir != 0 || a->foeAngleAbs >= 0x1555 || b->foeAngleAbs >= 0x1555 || (b->stateFlags & (STANCE_CROUCH | STANCE_DOWN))) {
             goto one;
         }
         break;
@@ -281,7 +277,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
     case 16:
         r = 0;
         if (b->damage != 0) {
-            if ((b->stateFlags & 0x20) != 0) {
+            if ((b->stateFlags & STANCE_CROUCH) != 0) {
                 r = 1;
             } else {
                 r = 0;
@@ -291,7 +287,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
     case 17:
         r = 0;
         if (b->damage != 0) {
-            if ((b->stateFlags & 0x10) != 0) {
+            if ((b->stateFlags & STANCE_STAND) != 0) {
                 r = 1;
             } else {
                 r = 0;
@@ -322,10 +318,10 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
     case 21:
     case 22:
     case 23:
-        r = b->stateFlags & 1;
+        r = b->stateFlags & GUARD_STAND;
         break;
     case 24:
-        if ((b->stateFlags & 3) == 0) {
+        if ((b->stateFlags & GUARDS) == 0) {
             r = 1;
         } else {
             r = 0;
@@ -376,7 +372,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 32:
         r = 0;
-        if (b->damage != 0 && (b->stateFlags & 0x20) && b->motion->hitEnd >= b->frame) {
+        if (b->damage != 0 && (b->stateFlags & STANCE_CROUCH) && b->motion->hitEnd >= b->frame) {
             if (gFightDistance < 0x700) {
                 r = 1;
             } else {
@@ -413,7 +409,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 36:
         r = 0;
-        if ((b->stateFlags & 0x40) && b->inAir == 0 && a->foeAngleAbs < 0x1555 && b->foeAngleAbs < 0x1555) {
+        if ((b->stateFlags & STANCE_DOWN) && b->inAir == 0 && a->foeAngleAbs < 0x1555 && b->foeAngleAbs < 0x1555) {
             if (b->frame > b->motion->hitEnd) {
                 r = 1;
             } else {
@@ -423,7 +419,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 37:
         r = 0;
-        if ((b->stateFlags & 0x40) && b->inAir == 0 && a->foeAngleAbs < 0x1555 && b->foeAngleAbs >= 0x6AAB) {
+        if ((b->stateFlags & STANCE_DOWN) && b->inAir == 0 && a->foeAngleAbs < 0x1555 && b->foeAngleAbs >= 0x6AAB) {
             if (b->frame > b->motion->hitEnd) {
                 r = 1;
             } else {
@@ -452,11 +448,11 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         }
         break;
     case 42:
-        r = b->stateFlags & 0x40;
+        r = b->stateFlags & STANCE_DOWN;
         break;
     case 43:
         r = 0;
-        if (b->stateFlags & 0x40) {
+        if (b->stateFlags & STANCE_DOWN) {
             if (a->foeAngleAbs >= 0x4000) {
                 r = 1;
             } else {
@@ -608,7 +604,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
     return r;
 }
 
-typedef struct { s16 *anim; u8 p4[6]; u16 turn; union { u8 damage; s32 bits; } u; u8 p10; u8 holdFrame; u16 stateFlags; u8 p14[0xC]; u8 hitStart; u8 p21[7]; u16 attackFlags; } LocalMotion;
+typedef struct { s16 *anim; u8 p4[6]; u16 turn; u32 damage : 8, airStart : 8, airEnd : 8, : 1, movesBody : 1; u8 p10; u8 holdFrame; u16 stateFlags; u8 p14[0xC]; u8 hitStart; u8 p21[7]; u16 attackFlags; } LocalMotion;
 typedef struct { u8 p0[4]; s16 rotY; s16 p6; s32 posX, pC, posZ; u8 p14[0x10]; LocalMotion *rootMotion; s16 rootFrame, p2A; LocalMotion *motion; s16 frame, p32, damage, stateFlags, attackFlags, guardFlags, inHitReaction, hitLanded, holdFrames, nextHoldFrames, hitDone, inThrow, isThrowing, playDir, isThrown, p4E, homingState, p52; s32 homingX, homingZ; s16 juggleCount, p5E[3], rootMode, f66, turnMode, hitStop, wasHit, p6E[9]; u16 foeAngleAbs; s16 p82[3], motionStarted, turnFrom, p8C[8], pushFrames, pushSpeed, knockbackFrames, pA2; s16 *knockback; s16 turnFrames, turnSpeed, mashLeft, pAE[2], nextFrame, nextShift, pB6; LocalMotion *nextMotion; s16 *reaction; s16 foeDir, foeDirSide, drawRotY; u8 pC6[0x212]; s32 rootX, rootY, rootZ; } LocalFighter;
 s32 printf();
 
@@ -651,10 +647,10 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         return;
     }
     a->rotY = a->drawRotY;
-    a->damage = a->nextMotion->u.damage;
+    a->damage = a->nextMotion->damage;
     a->stateFlags = a->nextMotion->stateFlags;
     a->attackFlags = a->nextMotion->attackFlags;
-    a->guardFlags = a->stateFlags & 3;
+    a->guardFlags = a->stateFlags & GUARDS;
     a->f66 = 0;
     a->hitLanded = 0;
     a->isThrowing = 0;
@@ -689,7 +685,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         a->f66 = 1;
         a->rootMotion = a->nextMotion;
         a->rotY = a->foeDir;
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -711,7 +707,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         a->rootFrame = 1;
         a->rootMotion = a->nextMotion;
         a->rotY = a->rotY + a->motion->turn;
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -731,7 +727,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         a->inThrow = 1;
         a->isThrown = 1;
         a->rootMotion = a->nextMotion;
-        a->mashLeft = func_8004B58C(a, b);
+        a->mashLeft = GetThrowMash(a, b);
         a->playDir = 1;
         break;
     case 5:
@@ -741,8 +737,8 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         a->isThrown = 1;
         a->rootMotion = a->nextMotion;
         { s16 q = a->motion->turn; s16 r = a->rotY + 0x8000; a->rotY = r + q; }
-        a->mashLeft = func_8004B58C(a, b);
-        if (a->motion->u.bits & 0x2000000) {
+        a->mashLeft = GetThrowMash(a, b);
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -791,7 +787,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         a->rootFrame = 1;
         a->rootMotion = a->nextMotion;
         a->rotY = a->rotY + a->motion->turn;
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -800,7 +796,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
     case 10:
         a->rootFrame = a->frame = a->nextMotion->anim[0] - 1;
         a->rootMotion = a->nextMotion;
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -824,7 +820,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         a->rootFrame = 1;
         a->rootMotion = a->nextMotion;
         a->rotY = a->foeDir;
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -835,7 +831,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         a->rootFrame = 1;
         a->rootMotion = a->nextMotion;
         a->rotY = a->foeDir;
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -848,7 +844,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         a->rootMotion = a->nextMotion;
         a->turnFrom = a->rotY;
         a->rotY = a->foeDirSide;
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -862,7 +858,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         a->rotY = a->rotY + a->motion->turn;
         a->turnFrom = a->rotY + 0x8000;
         a->rotY = a->foeDir;
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -883,7 +879,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         } else {
             a->turnSpeed = (s16) (a->foeDir - (s16) (a->rotY + 0x8000)) / a->turnFrames;
         }
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -899,7 +895,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         a->rootMotion = a->nextMotion;
         a->turnFrames = a->nextMotion->hitStart;
         a->turnSpeed = (s16) (a->foeDir - a->rotY) / a->turnFrames;
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -913,7 +909,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         a->rootMode = 1;
         a->turnMode = 2;
         a->juggleCount++;
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -932,7 +928,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         } else {
             a->turnSpeed = (s16) (a->foeDir - (s16) (a->rotY + 0x8000)) / a->turnFrames;
         }
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -952,7 +948,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         } else {
             a->turnSpeed = (s16) (a->foeDir - a->rotY) / a->turnFrames;
         }
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -972,7 +968,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         } else {
             a->turnSpeed = (s16) (a->foeDir - (s16) (a->rotY + 0x8000)) / a->turnFrames;
         }
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -993,7 +989,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         } else {
             a->turnSpeed = (s16) (a->foeDir - (s16) (a->rotY + 0x8000)) / a->turnFrames;
         }
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -1004,7 +1000,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         a->rootFrame = 1;
         a->turnMode = 2;
         a->rootMotion = a->nextMotion;
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -1047,7 +1043,7 @@ void ShiftMotion(LocalFighter *a, LocalFighter *b) {
         }
         v -= 0x8000;
         a->turnSpeed = v / a->turnFrames;
-        if (a->motion->u.bits & 0x2000000) {
+        if (a->motion->movesBody) {
             a->posX = a->rootX;
             a->posZ = a->rootZ;
         }
@@ -1069,11 +1065,11 @@ typedef struct { s32 m[5]; s32 t[3]; } Mtx;
 extern Mtx GsIDMATRIX;
 
 void InitCoordinate(void *parent, FighterCoord *p) {
-    M2C_FIELD(p, Mtx *, OFFSET(FighterCoord, coord.m[0][0])) = GsIDMATRIX;
+    *(Mtx *) &p->coord = GsIDMATRIX;
     p->super = parent;
     p->flg = 0;
     if (parent != 0 && parent != (void *) 1) {
-        M2C_FIELD(p->super, void **, 0x4C) = p;
+        ((FighterCoord *) p->super)->sub = p;
     }
 }
 
@@ -1244,14 +1240,17 @@ void GetScreenMatrix(Coord *c, MATRIX *m, MATRIX *o) {
 
 s32 DrawOTag();
 
-void DrawOrderingTable(void *buffer) {
-    DrawOTag(M2C_FIELD(buffer, s32 *, 0x10));
+/* PsyQ GsOT */
+typedef struct { u32 length, *org, offset, point, *tag; } GsOT;
+
+void DrawOrderingTable(GsOT *ot) {
+    DrawOTag(ot->tag);
 }
 
 s32 DrawPrim();
 s32 SetDrawMode();
 
-void func_8004DBDC(width) s16 width; {
+void SetTexWindowWidth(width) s16 width; {
     s32 prim[4];
     s32 rect[2];
 
@@ -1296,15 +1295,15 @@ u16 LoadTPageForGpu(s32 data, s32 depth, s32 blend, s32 x, s32 y, s32 w, s32 h) 
     return tpage;
 }
 
-extern s32 D_800B74C8;
+extern s32 gLastImageWidth;
 
 void LoadImageForGpu(RECT *r, void *data) {
     if (r->h == 1) {
-        D_800B74C8 = r->w;
+        gLastImageWidth = r->w;
         LoadImage(r, data);
-    } else if (D_800B74C8 == 0x100) {
+    } else if (gLastImageWidth == 0x100) {
         LoadTPageForGpu(data, 1, 0, r->x, r->y, r->w * 2, r->h);
-    } else if (D_800B74C8 == 0x10) {
+    } else if (gLastImageWidth == 0x10) {
         LoadTPageForGpu(data, 0, 0, r->x, r->y, r->w * 4, r->h);
     } else {
         LoadImage(r, data);
@@ -1312,8 +1311,8 @@ void LoadImageForGpu(RECT *r, void *data) {
 }
 
 s32 printf();
-extern s32 D_800151D0;
-extern s32 D_800151F4;
+extern s32 sBadTexPrim;
+extern s32 sTexCoords;
 extern s32 (*GPU_printf)();
 
 typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 pad1; } POLY_FT3;
@@ -1321,8 +1320,8 @@ typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; 
 s32 FixTriangleTPage(POLY_FT3 *p) {
     if (gGpuMode != 0 && (p->tpage & 0x200)) {
         if ((p->tpage & 1) && p->u0 > 0x80) {
-            printf(&D_800151D0, p->tpage);
-            GPU_printf(&D_800151F4, p->u0, p->v0, p->u1, p->v1, p->u2, p->v2);
+            printf(&sBadTexPrim, p->tpage);
+            GPU_printf(&sTexCoords, p->u0, p->v0, p->u1, p->v1, p->u2, p->v2);
         }
         p->tpage |= 0x2000;
         if (p->tpage & 1) {
@@ -1339,8 +1338,8 @@ extern s32 (*GPU_printf)();
 s32 FixQuadTPage(POLY_FT4 *p) {
     if (gGpuMode != 0 && (p->tpage & 0x200)) {
         if ((p->tpage & 1) && p->u0 > 0x80) {
-            printf(&D_800151D0, p->tpage);
-            GPU_printf(&D_800151F4, p->u0, p->v0, p->u1, p->v1, p->u2, p->v2);
+            printf(&sBadTexPrim, p->tpage);
+            GPU_printf(&sTexCoords, p->u0, p->v0, p->u1, p->v1, p->u2, p->v2);
         }
         p->tpage |= 0x2000;
         if (p->tpage & 1) {
@@ -1363,9 +1362,9 @@ void CopyPixelBlock(u16 *src, s32 stride, s32 left, s32 top, u16 *dst, s32 w, s3
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", D_800151D0);
+INCLUDE_RODATA("asm/nonmatchings/code_8004B334", sBadTexPrim);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", D_800151F4);
+INCLUDE_RODATA("asm/nonmatchings/code_8004B334", sTexCoords);
 
 extern s32 (*GPU_printf)();
 
@@ -1457,15 +1456,15 @@ typedef struct { u32 w[8]; } Ft3;
 extern Ft3 *gTrianglePackets[];
 typedef struct { u32 w[10]; } Ft4;
 extern Ft4 *gQuadPackets[];
-extern u8 D_800EE290[2][0x18DA8];
+extern u8 gPacketBuffers[2][0x18DA8];
 
 void InitPacketBuffers(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        (&gFlatPackets)[i] = D_800EE290[i];
-        gTrianglePackets[i] = &D_800EE290[i][0x12C0];
-        gQuadPackets[i] = &D_800EE290[i][0x5140];
+        (&gFlatPackets)[i] = gPacketBuffers[i];
+        gTrianglePackets[i] = &gPacketBuffers[i][0x12C0];
+        gQuadPackets[i] = &gPacketBuffers[i][0x5140];
     }
 }
 
@@ -1558,16 +1557,19 @@ void InitTexturedObject(Obj *o, Hnd *h, s32 k, u32 col, s32 on) {
     }
 }
 
-void LinkModel(s32 models, void *joint, s32 index) {
-    M2C_FIELD(joint, s32 *, 8) = models + (index * 0x1C);
+/* PsyQ GsDOBJ2 */
+typedef struct { u32 attribute; void *coord2; u32 *tmd; u32 id; } GsDOBJ2;
+
+void LinkModel(s32 models, GsDOBJ2 *object, s32 index) {
+    object->tmd = (u32 *) (models + index * 0x1C);
 }
 
-extern void *D_800B7994;
-extern s32 D_800F33D0;
+extern void *gModelPacketPtr;
+extern s32 gModelPackets;
 extern s32 gActiveBuffer;
 
 void ResetModelPackets(void) {
-    D_800B7994 = (s8 *) &D_800F33D0 + (gActiveBuffer * 0x18DA8);
+    gModelPacketPtr = (s8 *) &gModelPackets + (gActiveBuffer * 0x18DA8);
 }
 
 typedef struct { s32 *vertices; s32 numVertices; u32 *normals; s32 numNormals; u32 *primitives; } Ms;
@@ -1686,7 +1688,7 @@ void ResetMotionBlend(Fighter *p) {
 typedef struct { s16 vx, vy, vz, pad; } SV;
 extern s16 gRootPose[];
 extern Motion **gMotions[];
-extern s16 D_800EDE14[];
+extern s16 gBodyJointAngles[];
 
 void UpdateMotionBlend(Fighter *p) {
     s32 n = *p->motion->anim;
@@ -1704,7 +1706,7 @@ void UpdateMotionBlend(Fighter *p) {
             for (i = 0; i < 3; i++) {
                 p->rootBlendStep[i] = p->rootPose[i] - gRootPose[i];
             }
-            a = D_800EDE14;
+            a = gBodyJointAngles;
             for (i = 1; i < 18; i++) {
                 p->blendStep[i].vx = p->jointAngles[i].vx - *a++;
                 p->blendStep[i].vy = p->jointAngles[i].vy + *a++;
@@ -1740,10 +1742,10 @@ void UpdateMotionBlend(Fighter *p) {
 
 s16 BlendRootPosition(p, v, i) Fighter *p; s16 v; s32 i; {
     if (p->blendMode == 0) {
-        M2C_FIELD((s16 *) p + i, s16 *, OFFSET(Fighter, rootPose[0])) = v;
+        p->rootPose[i] = v;
         return v;
     }
-    return M2C_FIELD((s16 *) p + i, s16 *, OFFSET(Fighter, rootPose[0])) = ((v << 16) + (M2C_FIELD((s16 *) p + i, s16 *, OFFSET(Fighter, rootBlendStep[0])) << 16) / 16 * p->blendWeight) >> 16;
+    return p->rootPose[i] = ((v << 16) + (p->rootBlendStep[i] << 16) / 16 * p->blendWeight) >> 16;
 }
 
 void BlendJointAngles(Fighter *p, s16 *src, s32 i) {
@@ -1829,10 +1831,10 @@ typedef struct { s32 x, y, z; } P3;
         FV(d).y = ((P3 *) (q + 0x5F4))->y; \
         FV(d).z = ((P3 *) (q + 0x5F4))->z; }
 s32 ApplyMatrix();
-extern s32 D_800B74CC;
+extern s32 gHeadHitOffset;
 
 void UpdateHitPoints(void *p) {
-    ApplyMatrix((u8 *) p + 0x900, &D_800B74CC, (u8 *) p + 0xB94);
+    ApplyMatrix((u8 *) p + 0x900, &gHeadHitOffset, (u8 *) p + 0xB94);
     FW(0xB94) += FW(0x914);
     FW(0xB98) += FW(0x918);
     FW(0xB9C) += FW(0x91C);
@@ -1934,46 +1936,46 @@ void PlaceFighter(M4 *p) {
 s32 ApplyMatrix();
 s32 MakeRotMatrix();
 extern s16 gShadowMatrix;
-extern s16 D_800B869A;
-extern s16 D_800B869C;
-extern s16 D_800B869E;
-extern s16 D_800B86A0;
-extern s16 D_800B86A2;
-extern s16 D_800B86A4;
-extern s16 D_800B86A6;
-extern s16 D_800B86A8;
+extern s16 gShadowMatrix01;
+extern s16 gShadowMatrix02;
+extern s16 gShadowMatrix10;
+extern s16 gShadowMatrix11;
+extern s16 gShadowMatrix12;
+extern s16 gShadowMatrix20;
+extern s16 gShadowMatrix21;
+extern s16 gShadowMatrix22;
 
 void MkInitMkShadow(rotZ, rotY) s16 rotZ; s16 rotY; {
-    s32 v[2];
+    s16 v[4];
     s32 light[4];
     s32 matrix[8];
 
-    M2C_FIELD(v, s16 *, 0x0) = 0;
-    M2C_FIELD(v, s16 *, 0x2) = rotY;
-    M2C_FIELD(v, s16 *, 0x4) = rotZ;
+    v[0] = 0;
+    v[1] = rotY;
+    v[2] = rotZ;
     MakeRotMatrix(v, matrix);
-    M2C_FIELD(v, s16 *, 0x0) = 0x1000;
-    M2C_FIELD(v, s16 *, 0x2) = 0;
-    M2C_FIELD(v, s16 *, 0x4) = 0;
+    v[0] = 0x1000;
+    v[1] = 0;
+    v[2] = 0;
     ApplyMatrix(matrix, v, light);
     gShadowMatrix = 0x1000;
     printf("VECTOR%x\n", light[1]);
-    D_800B869C = 0;
-    D_800B869E = 0;
-    D_800B86A0 = 0;
-    D_800B86A2 = 0;
-    D_800B86A4 = 0;
-    D_800B86A8 = 0x1000;
-    D_800B869A = -((s32) (light[0] << 0xC) / light[1]);
-    D_800B86A6 = -((s32) (light[2] << 0xC) / light[1]);
+    gShadowMatrix02 = 0;
+    gShadowMatrix10 = 0;
+    gShadowMatrix11 = 0;
+    gShadowMatrix12 = 0;
+    gShadowMatrix20 = 0;
+    gShadowMatrix22 = 0x1000;
+    gShadowMatrix01 = -((s32) (light[0] << 0xC) / light[1]);
+    gShadowMatrix21 = -((s32) (light[2] << 0xC) / light[1]);
 }
 
-extern const MATRIX D_80015234;
+extern const MATRIX gIdentityMatrix;
 
 void InitScratchMatrices() {
-    *(MATRIX *) 0x1F800000 = D_80015234;
-    *(MATRIX *) 0x1F800020 = D_80015234;
-    *(MATRIX *) 0x1F800040 = D_80015234;
+    *(MATRIX *) 0x1F800000 = gIdentityMatrix;
+    *(MATRIX *) 0x1F800020 = gIdentityMatrix;
+    *(MATRIX *) 0x1F800040 = gIdentityMatrix;
     *(MATRIX *) 0x1F800080 = GsWSMATRIX;
     *(MATRIX *) 0x1F8000C0 = *(MATRIX *) &gShadowMatrix;
 }
@@ -1985,9 +1987,9 @@ typedef struct { u8 p0[0x2C0]; Qa rootCoord; Xa parts[19]; Qa joints[18]; u8 pB5
 typedef struct { s32 f0; Tg *ot; } Draw;
 extern s16 gVisibleFighters;
 extern Draw *gOt;
-extern s16 D_800EDE0E[];
+extern s16 gJointAngles[];
 extern s32 gFieldVisible;
-extern SV D_800B74D4;
+extern SV gFighterCenter;
 
 void DrawFighter(Act *p) {
     MATRIX mt[18];
@@ -1995,7 +1997,7 @@ void DrawFighter(Act *p) {
     MATRIX m2;
     s32 a, b;
     s16 i;
-    s16 *t = D_800EDE0E;
+    s16 *t = gJointAngles;
     Xa *x = p->parts;
     Xa *y = p->shadowParts;
     Qa *q = p->joints;
@@ -2041,7 +2043,7 @@ void DrawFighter(Act *p) {
                 DrawFighterPart(x, gOt, 0);
             }
             if (i == 11) {
-                p->screenDepth = RotTransPers(&D_800B74D4, &p->screenPos, &a, &b);
+                p->screenDepth = RotTransPers(&gFighterCenter, &p->screenPos, &a, &b);
             }
         }
     }
@@ -2143,7 +2145,7 @@ s32 ReadMotionBits(s32 n) {
     return r;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", D_80015234);
+INCLUDE_RODATA("asm/nonmatchings/code_8004B334", gIdentityMatrix);
 
 void DecodeMotion(u16 *src, u16 *dst, s32 frame, s32 n) {
     u16 *tbl = src + 1;
@@ -2420,8 +2422,8 @@ void MarkReplayStart(Fighter *p) {
 extern s32 gReplayCharacters[][1];
 typedef struct { s32 v; } S32;
 typedef struct { s16 x, y, z, w; u8 pad[0x102C]; } Plr;
-extern Plr D_8012312C[];
-extern s32 D_800B79B4[][1];
+extern Plr gFighterCharacters[];
+extern s32 gReplayMotionFiles[][1];
 extern u16 gStage;
 extern s32 gReplayState;
 extern s32 gReplayPos;
@@ -2431,9 +2433,9 @@ void StartReplay(void) {
 
     (*(s32 *) &gReplayStage) = gStage;
     for (i = 0; i < 2; i++) {
-        gReplayCharacters[i][0] = D_8012312C[i].x;
-        D_800B79B4[i][0] = D_8012312C[i].w;
-        D_800B79BC[i][0] = D_8012312C[i].y;
+        gReplayCharacters[i][0] = gFighterCharacters[i].x;
+        gReplayMotionFiles[i][0] = gFighterCharacters[i].w;
+        gReplayCostumes[i][0] = gFighterCharacters[i].y;
     }
     if (gReplayStart >= 0) {
         k = 2;
@@ -2461,8 +2463,8 @@ void func_80050E8C(void) {
 
 typedef struct { s32 v[7]; } Rp;
 typedef struct { u8 p0[0x2D8]; s32 rootPos[3]; u8 p2E4[0xD50]; } Mm;
-extern Rp D_800B86C0[][2][152];
-extern Rp D_800BA800[2];
+extern Rp gReplayPositions[][2][152];
+extern Rp gReplayLastPositions[2];
 extern Mm gFighters[2];
 extern s32 gReplaySlot;
 extern s32 gReplaySkip;
@@ -2479,8 +2481,8 @@ s32 UpdateReplay(void) {
         gReplayState = 3;
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 3; j++) {
-                D_800BA800[i].v[j] = gFighters[i].rootPos[j];
-                gFighters[i].rootPos[j] = D_800B86C0[gReplaySlot][i][gReplayPos >> 1].v[j];
+                gReplayLastPositions[i].v[j] = gFighters[i].rootPos[j];
+                gFighters[i].rootPos[j] = gReplayPositions[gReplaySlot][i][gReplayPos >> 1].v[j];
             }
         }
         StartReplayCamera(&gFighters[0], &gFighters[1]);
@@ -2540,9 +2542,9 @@ void ReplayPosition(Fighter *p) {
         WrapReplayFrame(&n);
         for (i = 0; i < 3; i++) {
             if (gReplayPos & 1) {
-                (&p->rootX)[i] = (D_800B86C0[gReplaySlot][side][gReplayPos >> 1].v[i] + D_800B86C0[gReplaySlot][side][n].v[i]) / 2;
+                (&p->rootX)[i] = (gReplayPositions[gReplaySlot][side][gReplayPos >> 1].v[i] + gReplayPositions[gReplaySlot][side][n].v[i]) / 2;
             } else {
-                (&p->rootX)[i] = D_800B86C0[gReplaySlot][side][gReplayPos >> 1].v[i];
+                (&p->rootX)[i] = gReplayPositions[gReplaySlot][side][gReplayPos >> 1].v[i];
             }
         }
         if (gReplayState == 6 && gReplayPos == 2) {
@@ -2551,13 +2553,13 @@ void ReplayPosition(Fighter *p) {
         }
     } else if (gReplayState == 4) {
         for (i = 0; i < 3; i++) {
-            (&p->rootX)[i] = D_800BA800[side].v[i];
+            (&p->rootX)[i] = gReplayLastPositions[side].v[i];
         }
     }
     if (gReplayState == 7) {
         k = gReplayWritePos;
         for (i = 0; i < 3; i++) {
-            D_800B86C0[0][side][k].v[i] = (&p->rootX)[i];
+            gReplayPositions[0][side][k].v[i] = (&p->rootX)[i];
         }
     }
 }
@@ -2641,10 +2643,10 @@ void AdvanceSeRecording(void) {
     }
     frame = gReplayWritePos + gReplaySeAhead;
     ((s32 (*)()) WrapReplayFrame)(&frame);
-    *(s8 *) ((s8 *) &gReplaySes + (frame * 2)) = 0;
+    ((u8 (*)[2]) &gReplaySes)[frame][0] = 0;
 }
 
-extern s32 D_800BA831;
+extern s32 gReplaySeNumbers;
 
 void RecordSe(s32 bank, s32 se, s32 player) {
     s32 frame;
@@ -2653,8 +2655,8 @@ void RecordSe(s32 bank, s32 se, s32 player) {
         frame = gReplayWritePos + gReplaySeAhead;
         ((s32 (*)()) WrapReplayFrame)(&frame);
         gReplaySeAhead += 1;
-        *(s8 *) ((s8 *) &gReplaySes + (frame * 2)) = bank + 1;
-        *(s8 *) ((s8 *) &D_800BA831 + (frame * 2)) = se | (player << 7);
+        ((u8 (*)[2]) &gReplaySes)[frame][0] = bank + 1;
+        ((u8 (*)[2]) &gReplaySeNumbers)[frame][0] = se | (player << 7);
     }
 }
 
@@ -2668,7 +2670,7 @@ void ReplaySe(void) {
         i = (gReplayPos >> 1) * 2 + gReplaySlot * 304;
         se = ((u8 *) &gReplaySes)[i];
         if (se != 0) {
-            StartSe(se - 1, ((u8 *) &D_800BA831)[i] & 0x7F, ((u8 *) &D_800BA831)[i] >> 7);
+            StartSe(se - 1, ((u8 *) &gReplaySeNumbers)[i] & 0x7F, ((u8 *) &gReplaySeNumbers)[i] >> 7);
         }
     }
 }
@@ -2682,7 +2684,7 @@ void func_80051998(void) {
 
 
 s32 GetReplayCharacter(s32 a, s32 b) {
-    return (D_800B79BC[a][b] != 0 && gReplayCharacters[a][b] == 8) ? 0x10 : gReplayCharacters[a][b];
+    return (gReplayCostumes[a][b] != 0 && gReplayCharacters[a][b] == 8) ? 0x10 : gReplayCharacters[a][b];
 }
 
 void func_80051A04(void) {
@@ -2723,8 +2725,10 @@ s32 GetArcCount(s32 *arc) {
     return *arc;
 }
 
-s32 GetArcEntrySize(s32 index, s32 arc) {
-    return M2C_FIELD((index * 8) + arc, s32 *, 8);
+typedef struct { s32 count; struct { s32 offset, size; } entries[1]; } Arc;
+
+s32 GetArcEntrySize(s32 index, Arc *arc) {
+    return (index + arc->entries)->size;
 }
 
 extern s32 gLoadedModelIds;

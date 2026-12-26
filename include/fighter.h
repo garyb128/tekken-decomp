@@ -7,6 +7,35 @@
  * Some files declare a smaller local version of these structs where the original only matches with other types.
  */
 
+/*
+ * Low byte of stateFlags and attackFlags. For a fighter it is the stance and guard; for an attack, the stances it
+ * hits and the guards that stop it.
+ */
+#define GUARD_STAND  0x01
+#define GUARD_CROUCH 0x02
+#define GUARDS       (GUARD_STAND | GUARD_CROUCH)
+#define STANCE_STAND  0x10
+#define STANCE_CROUCH 0x20
+#define STANCE_DOWN   0x40
+#define STANCES_UP    (STANCE_STAND | STANCE_CROUCH)
+/* In this stance and not lying down. The original reads damage and stateFlags as one word, so these were probably bitfields */
+#define HAS_STANCE(p, stance) ((*(s32 *) &(p)->damage & ((stance) | STANCE_DOWN) << 16) == (stance) << 16)
+
+/* High byte of stateFlags. The names come from the texts of DebugShowFighterState: GO, BACK, LOW, SP. 0x1000 and 0x2000 are unknown */
+#define STATE_GO      0x100
+#define STATE_BACK    0x200
+#define STATE_LOW     0x400
+#define STATE_SPECIAL 0x800
+
+/* High byte of attackFlags, from the same function: LOW, HI, NEAR, MID, FAR, SP */
+#define ATTACK_LOW     0x100
+#define ATTACK_HIGH    0x200
+#define ATTACK_NEAR    0x400
+#define ATTACK_MID     0x800
+#define ATTACK_FAR     0x1000
+#define ATTACK_SPECIAL 0x2000
+#define ATTACK_RANGES  (ATTACK_NEAR | ATTACK_MID | ATTACK_FAR)
+
 /* One way out of a move: when `command` is entered between two frames, switch to another move. The list ends with command -1 */
 typedef struct {
     /* 0x0 */ s16 command;      /* buttons, or a negative number for a special input, see CheckKeyCondition */
@@ -29,10 +58,10 @@ typedef struct {
     /* 0x0A */ u16 turn;        /* added to the angle when the move is over */
     /* 0x0C */ u8 damage;
     /* 0x0D */ u8 airStart, airEnd; /* frames spent moving or in the air */
-    /* 0x0F */ u8 fF;
+    /* 0x0F */ u8 fF;                  /* bit 1: the move carries the body along (movesBody) */
     /* 0x10 */ u8 flags;
     /* 0x11 */ u8 holdFrame;    /* waits here for a later cancel or for the landing */
-    /* 0x12 */ u16 stateFlags;  /* 3 guards, 0x10 standing, 0x20 crouching, 0x40 lying down */
+    /* 0x12 */ u16 stateFlags;  /* GUARD_, STANCE_, STATE_ */
     /* 0x14 */ u16 sounds[3];
     /* 0x1A */ s16 speed;
     /* 0x1C */ MotionEffect *effects;
@@ -40,7 +69,7 @@ typedef struct {
     /* 0x22 */ u8 hitFrom1, hitTo1, hitFrom2, hitTo2; /* bones that hit, below 0xB is an arm */
     /* 0x26 */ u8 bodyShape;    /* which body spheres are off, see UpdateBodySpheres */
     /* 0x27 */ u8 hitStop;      /* frames the victim freezes */
-    /* 0x28 */ u16 attackFlags; /* 3 guards that stop it, 0x30 stances it hits */
+    /* 0x28 */ u16 attackFlags; /* GUARD_, STANCE_, ATTACK_ */
     /* 0x2A */ s16 reaction;    /* index of the HitReaction */
 } Motion;
 
@@ -121,7 +150,7 @@ typedef struct {
     /* 0x08E */ s16 hasLanded;
     /* 0x090 */ s16 hasFallen;
     /* 0x092 */ s16 knockedOut;
-    /* 0x094 */ s16 f94;
+    /* 0x094 */ s16 wasDamaged;         /* hit by a move with damage, or in the air */
     /* 0x096 */ s16 damageTaken;
     /* 0x098 */ s16 counterHit;
     /* 0x09A */ s16 invincible;         /* frames left */
@@ -186,10 +215,10 @@ typedef struct {
     /* 0x20 */ s32 comboLength;
     /* 0x24 */ s32 comboCount, comboPick;
     /* 0x2C */ Cancel *combos[10];
-    /* 0x54 */ s32 f54, f58;
-    /* 0x5C */ u8 p5C[0x28];
+    /* 0x54 */ s32 inSpecial, specialCount; /* in a special stance, and the moves out of it */
+    /* 0x5C */ Cancel *specials[10];
     /* 0x84 */ Motion *foeMotion;
-    /* 0x88 */ s16 f88, p8A;
+    /* 0x88 */ s16 foeFrame, p8A;
     /* 0x8C */ s32 isGuarding;
     /* 0x90 */ s32 reactWait;           /* does not react to attacks while above 0 */
     /* 0x94 */ s16 *script;             /* command being entered */
@@ -204,7 +233,7 @@ typedef struct {
     /* 0xBC */ s32 idleMoveChance;
     /* 0xC0 */ s32 attackDelay;
     /* 0xC4 */ s32 spacingTime, nextSpacingTime;
-    /* 0xCC */ s16 fCC, fCE;
+    /* 0xCC */ s16 debugX, debugY;     /* where the debug text goes */
     /* 0xD0 */ s32 skill;               /* 0-9 */
 } Cpu;
 

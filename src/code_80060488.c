@@ -1,9 +1,9 @@
 #include "common.h"
 #include "fighter.h"
 
-extern s16 D_800B7CCC;
-extern s16 D_800B7CD4;
-extern s16 D_800B7CDC;
+extern s16 gDemoCameraMode;
+extern s16 gDemoCameraFrame;
+extern s16 gDemoCameraAngle;
 extern s16 gSinTable[];
 s16 Atan2();
 void CalcDemoCamera(Fighter *p, Fighter *q, s32 *out) {
@@ -11,21 +11,21 @@ void CalcDemoCamera(Fighter *p, Fighter *q, s32 *out) {
     s16 sn, cs;
     u32 a; s32 b;
 
-    switch (D_800B7CCC) {
+    switch (gDemoCameraMode) {
     case 0:
         h = -0x1388;
         dist = 0;
         break;
     case 1:
-        h = gSinTable[(D_800B7CD4 << 11) / 600 & 0xFFF] * 1500 / 4096 - 4500;
-        dist = D_800B7CD4 * 8000 / 600 - 4000;
+        h = gSinTable[(gDemoCameraFrame << 11) / 600 & 0xFFF] * 1500 / 4096 - 4500;
+        dist = gDemoCameraFrame * 8000 / 600 - 4000;
         break;
     case 2:
-        h = -2000 - gSinTable[(D_800B7CD4 << 11) / 600 & 0xFFF] * 1000 / 4096;
-        dist = D_800B7CD4 * 8000 / 600 - 4000;
+        h = -2000 - gSinTable[(gDemoCameraFrame << 11) / 600 & 0xFFF] * 1000 / 4096;
+        dist = gDemoCameraFrame * 8000 / 600 - 4000;
         break;
     }
-    a = p->isThrown == 0 ? (D_800B7CDC = 0x400 - p->rotY / 16) : D_800B7CDC; a &= 0xFFF;
+    a = p->isThrown == 0 ? (gDemoCameraAngle = 0x400 - p->rotY / 16) : gDemoCameraAngle; a &= 0xFFF;
     sn = gSinTable[a];
     cs = gSinTable[a + 0x400];
     out[5] = p->rootX - cs * 5000 / 4096;
@@ -40,14 +40,14 @@ void CalcDemoCamera(Fighter *p, Fighter *q, s32 *out) {
 }
 
 s32 SetCamera();
-extern s32 D_800DE028[];
+extern s32 gDemoCameraView[];
 
 void StartDemoCamera(s32 mode, u16 *p, s32 q) {
-    D_800B7CCC = mode;
-    D_800B7CD4 = 0;
-    D_800B7CDC = p[2];
-    CalcDemoCamera((Fighter *) p, (Fighter *) q, D_800DE028);
-    SetCamera(D_800DE028);
+    gDemoCameraMode = mode;
+    gDemoCameraFrame = 0;
+    gDemoCameraAngle = p[2];
+    CalcDemoCamera((Fighter *) p, (Fighter *) q, gDemoCameraView);
+    SetCamera(gDemoCameraView);
 }
 
 typedef struct { s32 a[9]; } Nine;
@@ -64,8 +64,8 @@ void UpdateDemoCamera(s32 a, s32 b) {
     i = v.a[0] & 0xFFF;
     gCameraPitchSin = gSinTable[i];
     gCameraPitchCos = gCosTable[i];
-    if (++D_800B7CD4 >= 600) {
-        D_800B7CD4 = 600;
+    if (++gDemoCameraFrame >= 600) {
+        gDemoCameraFrame = 600;
     }
 }
 
@@ -135,9 +135,9 @@ void CalcFramingCamera(Fighter *p, Fighter *q, CamPos *cam, s32 *out, CamPos *at
 typedef struct { s32 a[5]; s32 x, y, z, f20, f24; } Cam;
 typedef struct { s32 x, y, z; } Vc;
 extern Cam gDemoCamera;
-extern Vc D_800DE078;
-extern s16 D_80019F78[];
-extern u16 D_800B7528;
+extern Vc gDemoCameraTarget;
+extern s16 gRandomCameraHeights[];
+extern u16 gRandomCameraIndex;
 extern u32 gRandSeed;
 
 void StartRandomCamera(Fighter *p, Fighter *q) {
@@ -156,13 +156,13 @@ void StartRandomCamera(Fighter *p, Fighter *q) {
     cs = gSinTable[i + 0x400];
     sn = gSinTable[i];
     r = 5800;
-    gDemoCamera.x = D_800DE078.x = (p->rootX + q->rootX) / 2 + ({ a = cs * r; if (a < 0) a += 4095; a >> 12; });
-    gDemoCamera.z = D_800DE078.z = (p->rootZ + q->rootZ) / 2 + sn * r / 4096;
-    c = D_800B7528 & 3; D_800B7528 = c;
-    gDemoCamera.y = D_80019F78[D_800B7528];
-    D_800B7528 = c + 1;
+    gDemoCamera.x = gDemoCameraTarget.x = (p->rootX + q->rootX) / 2 + ({ a = cs * r; if (a < 0) a += 4095; a >> 12; });
+    gDemoCamera.z = gDemoCameraTarget.z = (p->rootZ + q->rootZ) / 2 + sn * r / 4096;
+    c = gRandomCameraIndex & 3; gRandomCameraIndex = c;
+    gDemoCamera.y = gRandomCameraHeights[gRandomCameraIndex];
+    gRandomCameraIndex = c + 1;
     v.x = gDemoCamera.x; v.y = gDemoCamera.y; v.z = gDemoCamera.z;
-    CalcFramingCamera(p, q, (CamPos *) &v, (s32 *) &gDemoCamera, (CamPos *) &D_800DE078);
+    CalcFramingCamera(p, q, (CamPos *) &v, (s32 *) &gDemoCamera, (CamPos *) &gDemoCameraTarget);
     SetCameraFixed(&gDemoCamera);
 }
 
@@ -173,7 +173,7 @@ void UpdateRandomCamera(Fighter *a, Fighter *b) {
     v.x = gDemoCamera.x;
     v.y = gDemoCamera.y;
     v.z = gDemoCamera.z;
-    CalcFramingCamera(a, b, &v, &c, &D_800DE078);
+    CalcFramingCamera(a, b, &v, &c, &gDemoCameraTarget);
     gDemoCamera.x += (c.x - gDemoCamera.x) * 20 / 128;
     gDemoCamera.y += (c.y - gDemoCamera.y) * 20 / 128;
     gDemoCamera.z += (c.z - gDemoCamera.z) * 20 / 128;
@@ -198,18 +198,18 @@ void UpdateRandomCamera(Fighter *a, Fighter *b) {
     SetCameraFixed(&gDemoCamera);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80060488", D_80019F78);
+INCLUDE_RODATA("asm/nonmatchings/code_80060488", gRandomCameraHeights);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80060488", D_80019F80);
+INCLUDE_RODATA("asm/nonmatchings/code_80060488", gReplayCameraHeights);
 
 typedef struct { s32 x, y, z, w; } Vec4;
 typedef struct { s16 player, rotX, rotY, rotZ; u8 p8[0x18]; s16 roundResult; u8 p22[0x2B6]; Vc rootPos; } Fj;
 #define RND() ((gRandSeed = (gRandSeed + 1) * 0x10DCD) >> 16)
-extern s32 D_800B7CE4;
-extern char D_800B752C[];
-extern char D_800B7534[];
-extern u16 D_800B752A;
-extern s16 D_80019F80[];
+extern s32 gReplayCameraMagic;
+extern char sP1Won[];
+extern char sP2Won[];
+extern u16 gReplayCameraIndex;
+extern s16 gReplayCameraHeights[];
 
 void StartReplayCamera(Fj *a, Fj *b) {
     Vc v;
@@ -222,13 +222,13 @@ void StartReplayCamera(Fj *a, Fj *b) {
     s16 co;
     s16 si;
     s32 unused[2];
-    if (D_800B7CE4 != 0x12345678) {
-        D_800B7CE4 = 0x12345678;
+    if (gReplayCameraMagic != 0x12345678) {
+        gReplayCameraMagic = 0x12345678;
         if (a->roundResult == 1) {
-            printf(D_800B752C);
+            printf(sP1Won);
             c = a;
         } else if (b->roundResult == 1) {
-            printf(D_800B7534);
+            printf(sP2Won);
             c = b;
         } else {
             printf("maybe double K.O.?");
@@ -247,30 +247,30 @@ void StartReplayCamera(Fj *a, Fj *b) {
         co = ((s16 *) &gCosTable)[n];
         si = gSinTable[n];
         d = 0x16A8;
-        gDemoCamera.x = D_800DE078.x = (a->rootPos.x + b->rootPos.x) / 2 + co * d / 4096;
-        gDemoCamera.z = D_800DE078.z = (a->rootPos.z + b->rootPos.z) / 2 + si * d / 4096;
-        D_800B752A &= 3;
-        gDemoCamera.y = D_80019F80[D_800B752A];
-        D_800B752A++;
+        gDemoCamera.x = gDemoCameraTarget.x = (a->rootPos.x + b->rootPos.x) / 2 + co * d / 4096;
+        gDemoCamera.z = gDemoCameraTarget.z = (a->rootPos.z + b->rootPos.z) / 2 + si * d / 4096;
+        gReplayCameraIndex &= 3;
+        gDemoCamera.y = gReplayCameraHeights[gReplayCameraIndex];
+        gReplayCameraIndex++;
         v.x = gDemoCamera.x;
         v.y = gDemoCamera.y;
         v.z = gDemoCamera.z;
-        CalcFramingCamera(a, b, &v, &gDemoCamera, &D_800DE078);
+        CalcFramingCamera(a, b, &v, &gDemoCamera, &gDemoCameraTarget);
         SetCameraFixed(&gDemoCamera);
     }
 }
 
-extern s32 D_800B7CE4;
+extern s32 gReplayCameraMagic;
 
 void UpdateReplayCamera(Fighter *a, Fighter *b) {
     Cam c;
     Vc v;
 
-    D_800B7CE4 = 0;
+    gReplayCameraMagic = 0;
     v.x = gDemoCamera.x;
     v.y = gDemoCamera.y;
     v.z = gDemoCamera.z;
-    CalcFramingCamera(a, b, &v, &c, &D_800DE078);
+    CalcFramingCamera(a, b, &v, &c, &gDemoCameraTarget);
     gDemoCamera.x += (c.x - gDemoCamera.x) * 5 / 128;
     gDemoCamera.y += (c.y - gDemoCamera.y) * 5 / 128;
     gDemoCamera.z += (c.z - gDemoCamera.z) * 5 / 128;
@@ -297,63 +297,63 @@ void UpdateReplayCamera(Fighter *a, Fighter *b) {
 
 typedef struct { s32 v[5], t[3]; } Mw;
 extern Mw gReplayCamera;
-extern s16 D_800B7D1C;
-extern s32 D_800B7D04;
-extern s32 D_800B7D0C;
-extern s32 D_800B7D14;
-extern s32 D_800B7D24;
-extern s32 D_800B7D2C;
-extern s32 D_800B7D34;
-extern s32 D_800B7D3C;
-extern s32 D_800B7D44;
-extern s32 D_800B7D4C;
-extern s32 D_800B7D54;
-extern s32 D_800B7D5C;
-extern s32 D_800B7D64;
-extern s32 D_800B7D6C;
-extern s32 D_800B7D74;
-extern s32 D_800B7D7C;
+extern s16 gSwoopFrame;
+extern s32 gSwoopRotX;
+extern s32 gSwoopRotY;
+extern s32 gSwoopRotZ;
+extern s32 gSwoopTargetX;
+extern s32 gSwoopTargetY;
+extern s32 gSwoopTargetZ;
+extern s32 gSwoopFromX;
+extern s32 gSwoopFromY;
+extern s32 gSwoopFromZ;
+extern s32 gSwoopMidX;
+extern s32 gSwoopMidY;
+extern s32 gSwoopMidZ;
+extern s32 gSwoopToX;
+extern s32 gSwoopToY;
+extern s32 gSwoopToZ;
 
 void StartSwoopCamera(Fighter *p) {
     s32 a;
     s16 s, c;
 
-    D_800B7D1C = 0;
-    D_800B7D24 = p->rootX;
-    D_800B7D2C = -1100;
-    D_800B7D34 = p->rootZ;
+    gSwoopFrame = 0;
+    gSwoopTargetX = p->rootX;
+    gSwoopTargetY = -1100;
+    gSwoopTargetZ = p->rootZ;
     GetFightCamera(&gReplayCamera);
-    D_800B7D04 = gReplayCamera.v[0] << 16;
-    D_800B7D0C = gReplayCamera.v[1] << 16;
-    D_800B7D14 = gReplayCamera.v[2] << 16;
+    gSwoopRotX = gReplayCamera.v[0] << 16;
+    gSwoopRotY = gReplayCamera.v[1] << 16;
+    gSwoopRotZ = gReplayCamera.v[2] << 16;
     s = gSinTable[(0x400 - p->rotY / 16) & 0xFFF];
     c = gSinTable[((0x400 - p->rotY / 16) & 0xFFF) + 0x400];
-    D_800B7D3C = gReplayCamera.t[0];
-    D_800B7D44 = gReplayCamera.t[1];
-    D_800B7D4C = gReplayCamera.t[2];
-    D_800B7D54 = c * 18000 / 4096 + D_800B7D24;
-    D_800B7D5C = (D_800B7D44 + D_800B7D2C) / 2;
-    D_800B7D64 = s * 18000 / 4096 + D_800B7D34;
-    D_800B7D6C = c * 6000 / 4096 + D_800B7D24;
-    D_800B7D74 = D_800B7D2C;
-    D_800B7D7C = s * 6000 / 4096 + D_800B7D34;
-    D_800B7D3C += D_800B7D3C - D_800B7D54;
-    D_800B7D44 += D_800B7D44 - D_800B7D5C;
-    D_800B7D4C += D_800B7D4C - D_800B7D64;
-    D_800B7D6C += D_800B7D6C - D_800B7D54;
-    D_800B7D74 += D_800B7D74 - D_800B7D5C;
-    D_800B7D7C += D_800B7D7C - D_800B7D64;
-    D_800B7D54 -= D_800B7D3C;
-    D_800B7D5C -= D_800B7D44;
-    D_800B7D64 -= D_800B7D4C;
-    D_800B7D6C -= D_800B7D3C;
-    D_800B7D74 -= D_800B7D44;
-    D_800B7D7C -= D_800B7D4C;
+    gSwoopFromX = gReplayCamera.t[0];
+    gSwoopFromY = gReplayCamera.t[1];
+    gSwoopFromZ = gReplayCamera.t[2];
+    gSwoopMidX = c * 18000 / 4096 + gSwoopTargetX;
+    gSwoopMidY = (gSwoopFromY + gSwoopTargetY) / 2;
+    gSwoopMidZ = s * 18000 / 4096 + gSwoopTargetZ;
+    gSwoopToX = c * 6000 / 4096 + gSwoopTargetX;
+    gSwoopToY = gSwoopTargetY;
+    gSwoopToZ = s * 6000 / 4096 + gSwoopTargetZ;
+    gSwoopFromX += gSwoopFromX - gSwoopMidX;
+    gSwoopFromY += gSwoopFromY - gSwoopMidY;
+    gSwoopFromZ += gSwoopFromZ - gSwoopMidZ;
+    gSwoopToX += gSwoopToX - gSwoopMidX;
+    gSwoopToY += gSwoopToY - gSwoopMidY;
+    gSwoopToZ += gSwoopToZ - gSwoopMidZ;
+    gSwoopMidX -= gSwoopFromX;
+    gSwoopMidY -= gSwoopFromY;
+    gSwoopMidZ -= gSwoopFromZ;
+    gSwoopToX -= gSwoopFromX;
+    gSwoopToY -= gSwoopFromY;
+    gSwoopToZ -= gSwoopFromZ;
 }
 
-extern s32 D_800B7CEC;
-extern s32 D_800B7CF4;
-extern s32 D_800B7CFC;
+extern s32 gSwoopStepX;
+extern s32 gSwoopStepY;
+extern s32 gSwoopStepZ;
 #define TURN(out, in, from) { \
     s32 d, w, r; \
     d = (in) - (from); \
@@ -371,30 +371,30 @@ void UpdateSwoopCamera(void) {
     s16 ax;
     s16 az, ay;
 
-    if (D_800B7D1C < 0xAF) {
-        D_800B7D1C++;
+    if (gSwoopFrame < 0xAF) {
+        gSwoopFrame++;
     }
-    k = (D_800B7D1C << 15) / 175;
+    k = (gSwoopFrame << 15) / 175;
     if (k > 0x8000) {
         k = 0x8000;
     }
     k = (((s16 *) &gCosTable)[(k / 16 + 0x800) & 0xFFF] + 0x1000) * 4;
     u = (0x8000 - k) * k / 0x8000 + 0x4000;
     v = k * k / 0x8000 / 2;
-    x = (u * D_800B7D54 + v * D_800B7D6C) / 0x8000 + D_800B7D3C;
-    y = (u * D_800B7D5C + v * D_800B7D74) / 0x8000 + D_800B7D44;
-    z = (u * D_800B7D64 + v * D_800B7D7C) / 0x8000 + D_800B7D4C;
-    if (D_800B7D1C < 0xB1) {
-        D_800B7CEC = (x - gReplayCamera.t[0]) / 8;
-        D_800B7CF4 = (y - gReplayCamera.t[1]) / 8;
-        D_800B7CFC = (z - gReplayCamera.t[2]) / 8;
+    x = (u * gSwoopMidX + v * gSwoopToX) / 0x8000 + gSwoopFromX;
+    y = (u * gSwoopMidY + v * gSwoopToY) / 0x8000 + gSwoopFromY;
+    z = (u * gSwoopMidZ + v * gSwoopToZ) / 0x8000 + gSwoopFromZ;
+    if (gSwoopFrame < 0xB1) {
+        gSwoopStepX = (x - gReplayCamera.t[0]) / 8;
+        gSwoopStepY = (y - gReplayCamera.t[1]) / 8;
+        gSwoopStepZ = (z - gReplayCamera.t[2]) / 8;
     }
-    gReplayCamera.t[0] += D_800B7CEC;
-    gReplayCamera.t[1] += D_800B7CF4;
-    gReplayCamera.t[2] += D_800B7CFC;
-    dx = D_800B7D24 - gReplayCamera.t[0];
-    dz = D_800B7D34 - gReplayCamera.t[2];
-    ax = Atan2(SquareRoot0(dx * dx + dz * dz), D_800B7D2C - gReplayCamera.t[1]);
+    gReplayCamera.t[0] += gSwoopStepX;
+    gReplayCamera.t[1] += gSwoopStepY;
+    gReplayCamera.t[2] += gSwoopStepZ;
+    dx = gSwoopTargetX - gReplayCamera.t[0];
+    dz = gSwoopTargetZ - gReplayCamera.t[2];
+    ax = Atan2(SquareRoot0(dx * dx + dz * dz), gSwoopTargetY - gReplayCamera.t[1]);
     ay = Atan2(dx, dz) - 0x400;
     az = 0;
     if (k <= 0x8000) {
@@ -402,12 +402,12 @@ void UpdateSwoopCamera(void) {
         TURN(ay, ay, gReplayCamera.v[1])
         TURN(az, 0, gReplayCamera.v[2])
     }
-    D_800B7D04 += ((ax << 16) - D_800B7D04) * 48 / 128;
-    D_800B7D0C += ((ay << 16) - D_800B7D0C) * 48 / 128;
-    D_800B7D14 += ((az << 16) - D_800B7D14) * 48 / 128;
-    gReplayCamera.v[0] = D_800B7D04 / 0x10000;
-    gReplayCamera.v[1] = D_800B7D0C / 0x10000;
-    gReplayCamera.v[2] = D_800B7D14 / 0x10000;
+    gSwoopRotX += ((ax << 16) - gSwoopRotX) * 48 / 128;
+    gSwoopRotY += ((ay << 16) - gSwoopRotY) * 48 / 128;
+    gSwoopRotZ += ((az << 16) - gSwoopRotZ) * 48 / 128;
+    gReplayCamera.v[0] = gSwoopRotX / 0x10000;
+    gReplayCamera.v[1] = gSwoopRotY / 0x10000;
+    gReplayCamera.v[2] = gSwoopRotZ / 0x10000;
     SetCamera(&gReplayCamera);
 }
 

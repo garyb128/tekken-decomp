@@ -1,7 +1,7 @@
 #include "common.h"
 #include "fighter.h"
 
-extern const u16 D_800105EC[][9];
+extern const u16 gDirectionMap[][9];
 
 void UpdateInputHistory(p, side, pad, cur) Fighter *p; s16 side; u16 pad; u16 cur; {
     s16 r; s32 i, k, dir;
@@ -12,7 +12,7 @@ void UpdateInputHistory(p, side, pad, cur) Fighter *p; s16 side; u16 pad; u16 cu
     p->inputPos = (u32) p->inputPos < 59 ? p->inputPos + 1 : 0;
     dir = 5;
     if ((u16) side < 2) {
-        t = D_800105EC[(s16) side];
+        t = gDirectionMap[(s16) side];
         for (i = 1; i < 10; i++) {
             if (*t++ == (pad & 0xF000)) {
                 break;
@@ -151,37 +151,37 @@ s32 MatchCommandStep(x, y) u16 x; u16 y; {
     return (a & 0xF) == b;
 }
 
-extern const s16 D_80010430[];
-extern const s16 D_8001043C[];
-extern const s16 D_80010448[];
-extern const s16 D_80010454[];
-extern const s16 D_80010460[];
-extern const s16 D_8001046C[];
-extern const s16 D_80010478[];
-extern const s16 D_80010484[];
-extern const s16 D_80010490[];
-extern const s16 D_8001049C[];
-extern const s16 D_800104A8[];
-extern const s16 D_800104B4[];
-extern const s16 D_800104C0[];
-extern const s16 D_800104CC[];
-extern const s16 D_800104D8[];
-extern const s16 D_800104E4[];
-extern const s16 D_800104F0[];
-extern const s16 D_800104FC[];
-extern const s16 D_80010508[];
-extern const s16 D_80010514[];
-extern const s16 D_80010524[];
-extern const s16 D_80010530[];
-extern const s16 D_80010538[];
-extern const s16 D_80010548[];
-extern const s16 D_80010558[];
-extern const s16 D_80010568[];
-extern const s16 D_8001057C[];
-extern const s16 D_80010590[];
-extern const s16 D_800105A8[];
-extern const s16 D_800105C0[];
-extern const s16 D_800105DC[];
+extern const s16 gCommand12[];
+extern const s16 gCommand13[];
+extern const s16 gCommand14[];
+extern const s16 gCommand15[];
+extern const s16 gCommand16[];
+extern const s16 gCommand17[];
+extern const s16 gCommand18[];
+extern const s16 gCommand19[];
+extern const s16 gCommand20[];
+extern const s16 gCommand21[];
+extern const s16 gCommand22[];
+extern const s16 gCommand23[];
+extern const s16 gCommand24[];
+extern const s16 gCommand25[];
+extern const s16 gCommand26[];
+extern const s16 gCommand27[];
+extern const s16 gCommand28[];
+extern const s16 gCommand29[];
+extern const s16 gCommand30[];
+extern const s16 gCommand31[];
+extern const s16 gCommand32[];
+extern const s16 gCommand33[];
+extern const s16 gCommand34[];
+extern const s16 gCommand35[];
+extern const s16 gCommand36[];
+extern const s16 gCommand37[];
+extern const s16 gCommand38[];
+extern const s16 gCommand39[];
+extern const s16 gCommand40[];
+extern const s16 gCommand41[];
+extern const s16 gCommand42[];
 
 s32 MatchCommand(Fighter *p, const s16 *cmd) {
     s32 pos = p->inputPos;
@@ -235,73 +235,73 @@ end:
     return r;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010418);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand2);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010424);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand3);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010430);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand12);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_8001043C);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand13);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010448);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand14);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010454);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand15);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010460);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand16);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_8001046C);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand17);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010478);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand18);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010484);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand19);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010490);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand20);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_8001049C);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand21);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800104A8);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand22);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800104B4);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand23);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800104C0);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand24);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800104CC);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand25);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800104D8);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand26);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800104E4);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand27);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800104F0);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand28);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800104FC);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand29);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010508);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand30);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010514);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand31);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010524);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand32);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010530);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand33);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010538);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand34);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010548);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand35);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010558);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand36);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010568);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand37);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_8001057C);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand38);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_80010590);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand39);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800105A8);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand40);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800105C0);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand41);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800105DC);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand42);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800105EC);
+INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gDirectionMap);
 
 typedef struct { u8 p0[0x1F4]; s32 inputPos; u8 input, inputLog; u8 p1FA[0xB6]; s32 heldButton1, heldButton2, heldButton3, heldButton4; } Ob2;
 
@@ -332,67 +332,67 @@ s32 CheckKeyCondition(Ob2 *o, s16 *key) {
     case -11:
         return o->heldButton4 >= 4;
     case -12:
-        return MatchCommand(o, D_80010430);
+        return MatchCommand(o, gCommand12);
     case -13:
-        return MatchCommand(o, D_8001043C);
+        return MatchCommand(o, gCommand13);
     case -14:
-        return MatchCommand(o, D_80010448);
+        return MatchCommand(o, gCommand14);
     case -15:
-        return MatchCommand(o, D_80010454);
+        return MatchCommand(o, gCommand15);
     case -16:
-        return MatchCommand(o, D_80010460);
+        return MatchCommand(o, gCommand16);
     case -17:
-        return MatchCommand(o, D_8001046C);
+        return MatchCommand(o, gCommand17);
     case -18:
-        return MatchCommand(o, D_80010478);
+        return MatchCommand(o, gCommand18);
     case -19:
-        return MatchCommand(o, D_80010484);
+        return MatchCommand(o, gCommand19);
     case -20:
-        return MatchCommand(o, D_80010490);
+        return MatchCommand(o, gCommand20);
     case -21:
-        return MatchCommand(o, D_8001049C);
+        return MatchCommand(o, gCommand21);
     case -22:
-        return MatchCommand(o, D_800104A8);
+        return MatchCommand(o, gCommand22);
     case -23:
-        return MatchCommand(o, D_800104B4);
+        return MatchCommand(o, gCommand23);
     case -24:
-        return MatchCommand(o, D_800104C0);
+        return MatchCommand(o, gCommand24);
     case -25:
-        return MatchCommand(o, D_800104CC);
+        return MatchCommand(o, gCommand25);
     case -26:
-        return MatchCommand(o, D_800104D8);
+        return MatchCommand(o, gCommand26);
     case -27:
-        return MatchCommand(o, D_800104E4);
+        return MatchCommand(o, gCommand27);
     case -28:
-        return MatchCommand(o, D_800104F0);
+        return MatchCommand(o, gCommand28);
     case -29:
-        return MatchCommand(o, D_800104FC);
+        return MatchCommand(o, gCommand29);
     case -30:
-        return MatchCommand(o, D_80010508);
+        return MatchCommand(o, gCommand30);
     case -31:
-        return MatchCommand(o, D_80010514);
+        return MatchCommand(o, gCommand31);
     case -32:
-        return MatchCommand(o, D_80010524);
+        return MatchCommand(o, gCommand32);
     case -33:
-        return MatchCommand(o, D_80010530);
+        return MatchCommand(o, gCommand33);
     case -34:
-        return MatchCommand(o, D_80010538);
+        return MatchCommand(o, gCommand34);
     case -35:
-        return MatchCommand(o, D_80010548);
+        return MatchCommand(o, gCommand35);
     case -36:
-        return MatchCommand(o, D_80010558);
+        return MatchCommand(o, gCommand36);
     case -37:
-        return MatchCommand(o, D_80010568);
+        return MatchCommand(o, gCommand37);
     case -38:
-        return MatchCommand(o, D_8001057C);
+        return MatchCommand(o, gCommand38);
     case -39:
-        return MatchCommand(o, D_80010590);
+        return MatchCommand(o, gCommand39);
     case -40:
-        return MatchCommand(o, D_800105A8);
+        return MatchCommand(o, gCommand40);
     case -41:
-        return MatchCommand(o, D_800105C0);
+        return MatchCommand(o, gCommand41);
     case -42:
-        return MatchCommand(o, D_800105DC);
+        return MatchCommand(o, gCommand42);
     default:
         printf("Illegal KEY condition [%04x]\n", k);
         break;
@@ -402,8 +402,8 @@ s32 CheckKeyCondition(Ob2 *o, s16 *key) {
     return 0;
 }
 
-extern s32 D_80010418;
-extern s32 D_80010424;
+extern s32 gCommand2;
+extern s32 gCommand3;
 
 s32 *GetCommand(s32 command) {
     s16 index;
@@ -411,71 +411,71 @@ s32 *GetCommand(s32 command) {
     index = command + 0x2A;
     switch (index) {
     case 40:
-        return &D_80010418;
+        return &gCommand2;
     case 39:
-        return &D_80010424;
+        return &gCommand3;
     case 30:
-        return (s32 *) D_80010430;
+        return (s32 *) gCommand12;
     case 29:
-        return (s32 *) D_8001043C;
+        return (s32 *) gCommand13;
     case 28:
-        return (s32 *) D_80010448;
+        return (s32 *) gCommand14;
     case 27:
-        return (s32 *) D_80010454;
+        return (s32 *) gCommand15;
     case 26:
-        return (s32 *) D_80010460;
+        return (s32 *) gCommand16;
     case 25:
-        return (s32 *) D_8001046C;
+        return (s32 *) gCommand17;
     case 24:
-        return (s32 *) D_80010478;
+        return (s32 *) gCommand18;
     case 23:
-        return (s32 *) D_80010484;
+        return (s32 *) gCommand19;
     case 22:
-        return (s32 *) D_80010490;
+        return (s32 *) gCommand20;
     case 21:
-        return (s32 *) D_8001049C;
+        return (s32 *) gCommand21;
     case 20:
-        return (s32 *) D_800104A8;
+        return (s32 *) gCommand22;
     case 19:
-        return (s32 *) D_800104B4;
+        return (s32 *) gCommand23;
     case 18:
-        return (s32 *) D_800104C0;
+        return (s32 *) gCommand24;
     case 17:
-        return (s32 *) D_800104CC;
+        return (s32 *) gCommand25;
     case 16:
-        return (s32 *) D_800104D8;
+        return (s32 *) gCommand26;
     case 15:
-        return (s32 *) D_800104E4;
+        return (s32 *) gCommand27;
     case 14:
-        return (s32 *) D_800104F0;
+        return (s32 *) gCommand28;
     case 13:
-        return (s32 *) D_800104FC;
+        return (s32 *) gCommand29;
     case 12:
-        return (s32 *) D_80010508;
+        return (s32 *) gCommand30;
     case 11:
-        return (s32 *) D_80010514;
+        return (s32 *) gCommand31;
     case 10:
-        return (s32 *) D_80010524;
+        return (s32 *) gCommand32;
     case 9:
-        return (s32 *) D_80010530;
+        return (s32 *) gCommand33;
     case 8:
-        return (s32 *) D_80010538;
+        return (s32 *) gCommand34;
     case 7:
-        return (s32 *) D_80010548;
+        return (s32 *) gCommand35;
     case 6:
-        return (s32 *) D_80010558;
+        return (s32 *) gCommand36;
     case 5:
-        return (s32 *) D_80010568;
+        return (s32 *) gCommand37;
     case 4:
-        return (s32 *) D_8001057C;
+        return (s32 *) gCommand38;
     case 3:
-        return (s32 *) D_80010590;
+        return (s32 *) gCommand39;
     case 2:
-        return (s32 *) D_800105A8;
+        return (s32 *) gCommand40;
     case 1:
-        return (s32 *) D_800105C0;
+        return (s32 *) gCommand41;
     case 0:
-        return (s32 *) D_800105DC;
+        return (s32 *) gCommand42;
     default:
         return NULL;
     }
@@ -484,7 +484,7 @@ s32 *GetCommand(s32 command) {
 INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800107A0);
 
 s32 printf();
-extern s32 D_8001E4DC;
+extern s32 gCommonAnims;
 extern Motion gCommonMotions[];
 
 void InitCommonMotions(void) {
@@ -498,8 +498,8 @@ void InitCommonMotions(void) {
         u32 anim = m->anim;
 
         i++;
-        if (anim < (u32) &D_8001E4DC) {
-            m->anim = (s16 *) ((s8 *) &D_8001E4DC + (&D_8001E4DC)[anim]);
+        if (anim < (u32) &gCommonAnims) {
+            m->anim = (s16 *) ((s8 *) &gCommonAnims + (&gCommonAnims)[anim]);
         }
         m++;
     } while (i < 0xA7);
@@ -578,7 +578,7 @@ s32 ShiftMotion();
 extern s32 gMotions;
 
 void SetIdleMotion(Fighter *p) {
-    Motion *idle = **(Motion ***) ((s8 *) &gMotions + p->player * 4);
+    Motion *idle = ((Motion ***) &gMotions)[p->player][0];
 
     p->frame = 1;
     p->nextFrame = 1;
@@ -612,17 +612,17 @@ void SetWinMotion(f, b, mode) Fighter *f; s32 b; s16 mode; {
     f->frame = 1;
 }
 
-extern s16 D_80098E1E[];
+extern s16 gThrownMotions[];
 
-void func_8004AC20(Fighter *p, Fighter *q) {
-    p->nextMotion = *((s32 *) (((*(s16 *) ((s8 *) D_80098E1E + (((Motion *) q->nextMotion)->reaction * 0x30))) * 4) + (*(s32 *) ((s8 *) &gMotions + (q->player * 4)))));
+void StartThrown(Fighter *p, Fighter *q) {
+    p->nextMotion = ((Motion ***) &gMotions)[q->player][((s16 (*)[24]) gThrownMotions)[q->nextMotion->reaction][0]];
     p->frame = 1;
     p->nextFrame = 1;
     p->nextShift = 5;
 }
 
-void func_8004AC84(Fighter *p, Fighter *q) {
-    p->nextMotion = *((s32 *) (((*(s16 *) ((s8 *) D_80098E1E + (((Motion *) q->nextMotion)->reaction * 0x30))) * 4) + (*(s32 *) ((s8 *) &gMotions + (q->player * 4)))));
+void ContinueThrown(Fighter *p, Fighter *q) {
+    p->nextMotion = ((Motion ***) &gMotions)[q->player][((s16 (*)[24]) gThrownMotions)[q->nextMotion->reaction][0]];
     p->frame = 1;
     p->nextFrame = 1;
     p->nextShift = 4;
@@ -700,9 +700,9 @@ extern u8 gIsCpu[];
 extern u8 gDevilUnlocked;
 extern u8 gKeyConfigButton[];
 extern u8 gKeyConfigType[];
-extern u16 D_800B76EC[];
+extern u16 gKeyConfigX[];
 extern u8 gCustomKeys[][8];
-extern char *D_800A1640[];
+extern char *gKeyTypeNames[];
 extern u8 gOptionMenu;
 extern const char D_8001C364[];
 extern Sel gSelectCursors[];
@@ -714,16 +714,16 @@ extern s32 gGraphType;
 extern s32 gGraphReverse;
 extern GPU *gGpuDriver;
 extern DISPENV gCurrentDispEnv;
-extern s32 D_800B7CE4;
+extern s32 gReplayCameraMagic;
 extern Cam gDemoCamera;
 extern Vc D_800DE064;
-extern Vc D_800DE078;
+extern Vc gDemoCameraTarget;
 extern Ft3 *gTrianglePackets[];
 extern Ft4 *gQuadPackets[];
 extern s16 gLifeBarShown[];
-extern const Bar D_8001A800[];
-extern const u16 D_8001A808[];
-extern const Tex D_8001A7B4[];
+extern const Bar gLifeBarLayout[];
+extern const u16 gLifeBarCluts[];
+extern const Tex gImages[];
 
 void ChooseHitReaction(Fi *p, Fi *q) {
     s32 k;
@@ -738,7 +738,7 @@ void ChooseHitReaction(Fi *p, Fi *q) {
         p->juggleCount = 0;
         p->airVelY = 0;
         p->airVelBack = 0;
-        if (p->stateFlags & 0x20) {
+        if (p->stateFlags & STANCE_CROUCH) {
             k = p->reaction->crouchGuard;
         check:
             if (k == 1) {
@@ -749,7 +749,7 @@ void ChooseHitReaction(Fi *p, Fi *q) {
         k = p->reaction->guard;
         goto check;
     } else {
-        p->mashLeft = func_8004B53C(p, q);
+        p->mashLeft = GetHitMash(p, q);
         if (p->inAir != 0) {
             p->nextShift = 0x13;
             p->posY = p->rootY;
@@ -757,7 +757,7 @@ void ChooseHitReaction(Fi *p, Fi *q) {
             StartAirReaction(p, q);
             return;
         }
-        if (p->stateFlags & 0x40) {
+        if (p->stateFlags & STANCE_DOWN) {
             p->nextShift = 0x18;
         p->knockbackFrames = -1;
         p->pushAngle = (s16) p->foeDir + (s16) ((s16) p->reaction->downAngle - 0x8000);
@@ -780,7 +780,7 @@ void ChooseHitReaction(Fi *p, Fi *q) {
         p->juggleCount = 0;
         p->airVelY = 0;
         p->airVelBack = 0;
-                k = p->stateFlags & 0x20 ? p->reaction->crouchCounter : p->reaction->counter;
+                k = p->stateFlags & STANCE_CROUCH ? p->reaction->crouchCounter : p->reaction->counter;
         goto check;
             } else {
                 p->nextShift = 0x18;
@@ -790,7 +790,7 @@ void ChooseHitReaction(Fi *p, Fi *q) {
         p->juggleCount = 0;
         p->airVelY = 0;
         p->airVelBack = 0;
-                k = p->stateFlags & 0x20 ? p->reaction->crouchHit : p->reaction->hit;
+                k = p->stateFlags & STANCE_CROUCH ? p->reaction->crouchHit : p->reaction->hit;
         goto check;
             }
         } else {
@@ -801,7 +801,7 @@ void ChooseHitReaction(Fi *p, Fi *q) {
         p->juggleCount = 0;
         p->airVelY = 0;
         p->airVelBack = 0;
-            if (p->stateFlags & 0x20) {
+            if (p->stateFlags & STANCE_CROUCH) {
                 k = p->reaction->crouchHitBack;
                 goto check;
             }
@@ -819,11 +819,11 @@ other:
 }
 
 extern s16 gDebugLevels;
-extern s16 D_800B795E;
-extern s16 D_800B7960;
+extern s16 gDebugLevel2;
+extern s16 gDebugLevel3;
 
 void InitDebugLevels(void) {
     gDebugLevels = 8;
-    D_800B795E = 0x18;
-    D_800B7960 = 0x38;
+    gDebugLevel2 = 0x18;
+    gDebugLevel3 = 0x38;
 }

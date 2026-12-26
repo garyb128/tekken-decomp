@@ -1,13 +1,13 @@
 #include "common.h"
 #include "fighter.h"
 
-INCLUDE_RODATA("asm/nonmatchings/psxsnd", D_80016288);
+INCLUDE_RODATA("asm/nonmatchings/psxsnd", gVabSpuAddresses);
 
-INCLUDE_RODATA("asm/nonmatchings/psxsnd", D_80016290);
+INCLUDE_RODATA("asm/nonmatchings/psxsnd", gVab2SpuAddress);
 
-INCLUDE_RODATA("asm/nonmatchings/psxsnd", D_80016294);
+INCLUDE_RODATA("asm/nonmatchings/psxsnd", gVab3SpuAddress);
 
-extern s8 D_800C8178[], D_800CB178[];
+extern s8 gVabHead1[], gVabHead2[];
 
 s8 *GetVabHeadBuffer(id) s16 id; {
     switch (id) {
@@ -16,20 +16,20 @@ s8 *GetVabHeadBuffer(id) s16 id; {
     case 3:
         return (s8 *) 0x80138000;
     case 1:
-        return D_800C8178;
+        return gVabHead1;
     case 4:
-        return D_800C8178;
+        return gVabHead1;
     case 5:
-        return D_800CB178;
+        return gVabHead2;
     }
 }
 
 s16 SsVabOpenHead();
 s32 printf();
-extern s32 D_80016288[];
+extern s32 gVabSpuAddresses[];
 
 void OpenVabHead(id, head) s16 id; s32 head; {
-    if ((s16) ((s32 (*)()) SsVabOpenHead)(head, id, D_80016288[id]) < 0) {
+    if ((s16) ((s32 (*)()) SsVabOpenHead)(head, id, gVabSpuAddresses[id]) < 0) {
         printf("Failed.\n");
     }
 }
@@ -37,26 +37,26 @@ void OpenVabHead(id, head) s16 id; s32 head; {
 s32 SsVabTransCompleted();
 s32 printf();
 s16 SsVabTransBody();
-extern u8 D_800B74F0[];
+extern u8 sDone[];
 
 void TransferVabBody(id, body) s16 id; s32 body; {
     if (SsVabTransBody(body, id) == -1) {
         printf("Failed. vab=%d\n", -1);
     }
     SsVabTransCompleted(1);
-    printf(&D_800B74F0);
+    printf(&sDone);
 }
 
 s16 SsVabOpenHead();
-extern s32 D_80016290;
-extern s32 D_80016294;
+extern s32 gVab2SpuAddress;
+extern s32 gVab3SpuAddress;
 
 void LoadCommonVabs(void) {
-    if (SsVabOpenHead(0x80130000, 2, D_80016290) == -1) {
+    if (SsVabOpenHead(0x80130000, 2, gVab2SpuAddress) == -1) {
         printf("Common VAB open failed.\n");
     }
     ((s32 (*)()) TransferVabBody)(2, 0x80150000);
-    if (SsVabOpenHead(0x80138000, 3, D_80016294) == -1) {
+    if (SsVabOpenHead(0x80138000, 3, gVab3SpuAddress) == -1) {
         printf("SysVoice VAB open failed.\n");
     }
     ((s32 (*)()) TransferVabBody)(3, 0x8017AAA0);
@@ -108,7 +108,7 @@ void LoadEndingVab(void) {
     TransferVabBody(1, buf);
 }
 
-extern s32 D_80016288[];
+extern s32 gVabSpuAddresses[];
 
 void loadVabHead(id) s16 id; {
     s16 vab;
@@ -116,7 +116,7 @@ void loadVabHead(id) s16 id; {
 
     head = ((s32 (*)()) GetVabHeadBuffer)(id);
     printf("SsVabOpenHead...");
-    vab = SsVabOpenHead(head, id, D_80016288[id]);
+    vab = SsVabOpenHead(head, id, gVabSpuAddresses[id]);
     if (vab < 0) {
         printf("Failed.\n", vab);
         return;
@@ -162,7 +162,7 @@ void loadVabBody(vab) s16 vab; {
     }
     printf("SsVabTransCompleted...");
     SsVabTransCompleted(1);
-    printf(D_800B74F0);
+    printf(sDone);
 }
 
 s32 SsVabClose();
@@ -237,7 +237,7 @@ void PlayRecordedSe(bank, se) s16 bank; s16 se; {
     PlaySystemSe(bank, se);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/psxsnd", D_800163A8);
+INCLUDE_RODATA("asm/nonmatchings/psxsnd", gCharacterSes);
 
 INCLUDE_RODATA("asm/nonmatchings/psxsnd", gCommonSes);
 
@@ -291,7 +291,7 @@ void PlayFighterSe(bank, se, player) s16 bank; s16 se; s16 player; {
 
 typedef struct { u16 l, r; } Vol2;
 typedef struct { u16 v; s16 w; u8 p[0x1030]; } Snd;
-extern Snd D_80123D14[];
+extern Snd gFighterScreenPos[];
 
 void CalcSeVolume(Vol2 *o, u16 vol, s16 side) {
     s16 d;
@@ -299,7 +299,7 @@ void CalcSeVolume(Vol2 *o, u16 vol, s16 side) {
     u32 n, t, r, l;
     s32 x;
 
-    d = D_80123D14[side].w;
+    d = gFighterScreenPos[side].w;
     d -= 0x400;
     if (d < 0) {
         d = 0;
@@ -309,8 +309,8 @@ void CalcSeVolume(Vol2 *o, u16 vol, s16 side) {
     }
     n = vol;
     n = n * (s16) (0x800 - d) >> 11;
-    d = D_80123D14[side].v;
-    x = *(s16 *) &D_80123D14[side].v;
+    d = gFighterScreenPos[side].v;
+    x = *(s16 *) &gFighterScreenPos[side].v;
     if (x < 0) {
         d = 0;
     } else if (x > 0x200) {
@@ -329,7 +329,7 @@ void CalcSeVolume(Vol2 *o, u16 vol, s16 side) {
     o->l = (u8) l;
 }
 
-extern const u8 D_800163A8[][2];
+extern const u8 gCharacterSes[][2];
 extern const u8 gCommonSes[][2];
 extern const u8 gSystemSes[][2];
 extern u8 *gVoiceSes[];
@@ -347,7 +347,7 @@ void StartSe(n, k, side) s16 n; s16 k; s16 side; {
     case 0:
         break;
     case 1:
-        s = D_800163A8[k];
+        s = gCharacterSes[k];
         break;
     case 2:
         s = gCommonSes[k];
@@ -386,7 +386,7 @@ void StartSe(n, k, side) s16 n; s16 k; s16 side; {
     }
     func_8008F020(vc, n, k, 0, 60, 0, v.l, v.r);
     if (f && gStereoOption) {
-        func_8008F524(vc, n, k, 60, (D_80123D14[side].v & 0x1FF) >> 2);
+        func_8008F524(vc, n, k, 60, (gFighterScreenPos[side].v & 0x1FF) >> 2);
     }
 }
 
@@ -469,11 +469,11 @@ void LoadBigFaces(s32 dst) {
 
 typedef struct { s32 length; u8 *org; s32 a[3]; } Ot;
 extern Ot gOts[];
-extern u8 D_800EBDC8[][0x1000], D_80097F38[];
-extern RECT D_800B74F8;
+extern u8 gOtBuffers[][0x1000], gDebugFontTim[];
+extern RECT gInitScreenRect;
 
 void InitGraphics(void) {
-    RECT r = D_800B74F8;
+    RECT r = gInitScreenRect;
     s32 i;
 
     SetGraphDebug(0);
@@ -482,13 +482,13 @@ void InitGraphics(void) {
     GsDefDispBuff(0, 0, 0, 0xF0);
     for (i = 0; i < 2; i++) {
         gOts[i].length = 10;
-        gOts[i].org = D_800EBDC8[i];
+        gOts[i].org = gOtBuffers[i];
     }
     func_80081700();
     GsSetProjection(0x3BB);
     func_80081EF0(1000);
     func_800810C4(10000);
-    LoadDebugFont(0x3C0, 0x1C0, 0x3C0, 0x1D0, D_80097F38);
+    LoadDebugFont(0x3C0, 0x1C0, 0x3C0, 0x1D0, gDebugFontTim);
     func_80044D94();
     InitCommonMotions();
     InitDebugText();
@@ -506,19 +506,19 @@ void LoadDebugFont(x, y, cx, cy, p) s16 x; s16 y; s16 cx; s16 cy; u32 *p; {
     r.x = x;
     r.y = y;
     p += 2;
-    r.w = M2C_FIELD(p, u16 *, 8);
-    r.h = M2C_FIELD(p, u16 *, 10);
+    r.w = ((u16 *) p)[4];
+    r.h = ((u16 *) p)[5];
     LoadImage(&r, p + 3);
     p += *p >> 2;
     r.x = cx;
     r.y = cy;
-    r.w = M2C_FIELD(p, u16 *, 8);
-    r.h = M2C_FIELD(p, u16 *, 10);
+    r.w = ((u16 *) p)[4];
+    r.h = ((u16 *) p)[5];
     LoadImage(&r, p + 3);
 }
 
 void MakeBlackOpaque(u16 *tim) {
-    s32 i = (M2C_FIELD(tim, u32 *, 8) >> 1) - 1;
+    s32 i = (((u32 *) tim)[2] >> 1) - 1;
 
     tim += 4;
     for (; i > 5; i--) {
@@ -772,7 +772,7 @@ void GetCameraPitch(u16 *outSin, u16 *outCos) {
 }
 
 extern s16 gScreenSides[];
-extern s16 D_800B7A4E;
+extern s16 gScreenSide2;
 
 void UpdateScreenSides(Fighter *a, Fighter *b) {
     s32 unused[2];
@@ -786,13 +786,13 @@ void UpdateScreenSides(Fighter *a, Fighter *b) {
     } else {
         *side = 0;
     }
-    D_800B7A4E = gScreenSides[0] == 0;
+    gScreenSide2 = gScreenSides[0] == 0;
 }
 
 extern s16 gScreenSides[];
 
-s16 GetScreenSide(s32 side) {
-    return *(s16 *) ((s8 *) gScreenSides + ((s32) (side << 0x10) >> 0xF));
+s16 GetScreenSide(side) s16 side; {
+    return ((s16 *) gScreenSides)[side];
 }
 
 extern Nine gFightCamera;
