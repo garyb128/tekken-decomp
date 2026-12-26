@@ -1,6 +1,12 @@
 # Tekken (PS1, USA) matching decompilation
 
-Target: `TEKKEN.EXE` from SLUS-00006, SHA-1 `7821de6f4ca42d2bc383dea5710573f4e6f9b191`.
+Both programs on the disc (SLUS-00006), rebuilt byte for byte:
+
+| Program | What it is | SHA-1 | Game functions in C |
+|---|---|---|---|
+| `TEKKEN.EXE` | The game. `src/` | `7821de6f4ca42d2bc383dea5710573f4e6f9b191` | 725 of 729 |
+| `SLUS_000.06` | Boot program: Galaga, playable while Tekken loads. `galaga/` | `0c3e1cdd7926877e3ba0da0ed3c719b1addf4bba` | 60 of 60 |
+
 No game data here. You need your own disc.
 
 ## Setup (Ubuntu or WSL, no root)
@@ -8,7 +14,8 @@ No game data here. You need your own disc.
     bash tools/toolchain.sh                      # installs to ~/psx-decomp
     ~/psx-decomp/bin/chdman extractcd -i "Tekken (USA).chd" -o ~/tekken-disc/tekken.cue -ob ~/tekken-disc/tekken.bin
     python3 tools/disc.py ~/tekken-disc/tekken.bin disc TEKKEN.EXE SLUS_000.06
-    python3 build.py
+    python3 build.py                             # TEKKEN.EXE
+    python3 build.py galaga                      # SLUS_000.06
 
 ## Names
 
@@ -18,7 +25,7 @@ No game data here. You need your own disc.
 - Functions are `PascalCase`, globals `gCamelCase`.
 - Names that the game's own debug messages give away are kept as they are: `start_cd_read_complex`, `ActInit`, `LoadTiz`,
   `reqLoadTiz`, `jprint`, `himoInit`.
-- Sony library code has its PsyQ name. Some of it sits among the game's code: libgpu in `code_80070314.c`, and
+- Sony library code has its PsyQ name. Some of it sits among the game's code: libgpu in `libgpu.c`, and
   C copies of libgs matrix functions.
 - All other names were worked out from what the code does, so they describe it but are not Namco's. If the purpose
   is not clear, leave the address.
@@ -31,8 +38,8 @@ No game data here. You need your own disc.
 - 9 accesses still use a raw offset (`M2C_FIELD(p, s16 *, 0x10)` or `*(s16 *) ((s8 *) p + 0x10)`). Some others index an
   object as a plain array (`p[10]`).
 - `gCommandN` is the button sequence for command `-N` in a move's cancel list.
-- `gBootResult0` to `4` are read from 0x80140000 at startup. Three of them decide the Devil unlock; what writes them is not in this
-  program.
+- `gBootDoubleShip` to `gBootCheat` (0x80140000) are the results of the Galaga game, which the boot program leaves there.
+  Devil opens (`CheckDevilUnlock`) when the last stage was perfect, with at most one continue and without the double ship cheat.
 - Least certain members: `headX/Y/Z`, `throwEscapeChance`, `mashLeft`, `idleMoveChance`, `spacingTime`, `hasFallen`.
 
 To add names, put `ADDRESS Name` lines in a file, run `python3 tools/rename.py FILE`, then `python3 build.py --split`.
@@ -218,7 +225,6 @@ match, and in the GTE loops, `TestHits`, `ReadCdFile` and `LoadStage` it looks d
 | Game code | `8004488C`-`8007C2C8`, 729 functions |
 | Sony libraries | `8007C2C8`-`80097F38`, May 1995 era. Kept as assembly; 194 functions named by signature |
 | Data | `80097F38`-`800B8000` |
-| Boot program | `SLUS_000.06`, loads at `80150000` and names `TEKKEN.EXE`. Not split yet |
 
 - Source file names (`battle.c`, `hrbg.c`, ...) come from error strings in the game. `code_*.c` are unnamed.
 - GCC writes each file's strings and jump tables in function order, and aligns tables to 8 bytes from the start
@@ -229,6 +235,27 @@ match, and in the GTE loops, `TestHits`, `ReadCdFile` and `LoadStage` it looks d
   slots GCC would fill). `800768F0` and `8007C2B0` are two- and three-instruction stubs.
 - `src/boot.c` is not GCC output. It matches Sony's MIPS C 2.11 at `-O2`, the compiler the PS1 BIOS was built with.
   `build.py` compiles the files in `MIPS_CC` with it and checks their strings against the original.
+
+## The boot program
+
+`galaga/` has its own `galaga.yaml`, `symbol_addrs.txt` and `src/`. `python3 build.py galaga --split` after editing the first two.
+`src/boot.c` and `src/libgpu.c` are the same source in both programs: `galaga/src/` only includes them.
+
+| Address | What |
+|---|---|
+| `80150000`-`8015126C` | Read-only data |
+| `8015126C`-`80158180` | Game code: `main.c`, `movie.c`, `load.c`, `galaga.c` |
+| `80158180`-`8015AA74` | The stub that starts `TEKKEN.EXE`, `libgpu.c`, start-up code, `boot.c` |
+| `8015AA74`-`8016F2F8` | Sony libraries, kept as assembly |
+| `8016F2F8`-`801C0800` | Pictures, sounds, stage data |
+
+- Every function and global in its C code has a name, again worked out from what the code does. The library functions from
+  `SsInit` to `SsSeqCalledTbyT` were named by how they are called, not by signature.
+- Only the start of `load.c` (`80153550`) follows from the data. Where `movie.c` and `galaga.c` start is a guess.
+- `UpdateGalaga` is the whole game in one function of 2,785 instructions. Some of its odd C is there only to get the original's
+  registers: `w = b`, `z` used for two things, the same three lines in both halves of an `if`.
+- Up, L1, triangle and cross held on the second pad at the start gives the double ship.
+- The company logo movie player (`RunIntroMovie`) is complete, but `main` starts past it.
 
 ## Credits
 

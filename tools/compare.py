@@ -53,7 +53,7 @@ def shared():
     for p in glob.glob('asm/nonmatchings/*/D_*.s'):
         n = os.path.basename(p)[:-2]
         if f'D_{int(n[2:], 16) + 1:X}' in used: continue                                 # a table of bytes, not a string
-        o = int(n[2:], 16) - 0x8000F800
+        o = int(n[2:], 16) - build.BASE + 0x800
         b = exe[o:exe.index(b'\0', o)]
         t = open(p).read()
         words = re.findall(r'\.word (0x\w+)', t)

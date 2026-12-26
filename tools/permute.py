@@ -28,7 +28,7 @@ def permute(row, seconds, root):
     for i in reversed(range(len(strings))): lifted = lifted.replace(f'STR{i}', labels[i])
     lifted = ''.join(f'extern s8 {l}[];\n' for l in labels) + lifted
     open(d + '/in.c', 'w').write(draft.HEAD.replace('#include "common.h"', '#define INCLUDE_ASM_H\n#include "common.h"') + lifted)
-    open(d + '/base.c', 'wb').write(build.run([build.T + '/bin/cpp', '-P', '-undef', '-Iinclude', d + '/in.c']))
+    open(d + '/base.c', 'wb').write(build.run([build.T + '/bin/cpp', '-P', '-undef', '-Iinclude', '-I' + os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/include', d + '/in.c']))
     compare.want(f, d); os.rename(f'{d}/{f}.want.o', d + '/target.o')
     open(d + '/compile.sh', 'w').write(COMPILE.format(T=build.T, gcc=build.GCC, flags=' '.join(build.CFLAGS), as_=' '.join(build.AS[:-2])))
     os.chmod(d + '/compile.sh', 0o755)

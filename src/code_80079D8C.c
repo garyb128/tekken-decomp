@@ -204,7 +204,7 @@ s32 ReadFileByName(s32 name, s32 dst) {
         printf("[%s] not found.\n", &gCdPath);
         exit(1);
     }
-    func_80086EB8(0);
+    CdSetDebug(0);
     printf(&sCdFilePos, f.name, f.pos.min, f.pos.sec, f.pos.sect);
     printf(&sCdFileSize, f.size, dst);
     param[0] = 0x80;
@@ -885,23 +885,23 @@ void InitBgm(void) {
     }
 }
 
-extern s32 gBootValue4;
-extern s32 gBootValue0;
-extern s32 gBootValue1;
-extern s32 gBootValue3;
-extern s32 gBootValue2;
-extern s32 gBootResult0;
-extern s32 gBootResult1;
-extern s32 gBootResult2;
-extern s32 gBootResult3;
-extern s32 gBootResult4;
+extern s32 gGalagaCheat;
+extern s32 gGalagaDoubleShip;
+extern s32 gGalagaFirstStagePerfect;
+extern s32 gGalagaContinues;
+extern s32 gGalagaLastStagePerfect;
+extern s32 gBootDoubleShip;
+extern s32 gBootFirstStagePerfect;
+extern s32 gBootLastStagePerfect;
+extern s32 gBootContinues;
+extern s32 gBootCheat;
 
 void CopyBootResult(void) {
-    gBootValue0 = gBootResult0;
-    gBootValue1 = gBootResult1;
-    gBootValue2 = gBootResult2;
-    gBootValue3 = gBootResult3;
-    gBootValue4 = gBootResult4;
+    gGalagaDoubleShip = gBootDoubleShip;
+    gGalagaFirstStagePerfect = gBootFirstStagePerfect;
+    gGalagaLastStagePerfect = gBootLastStagePerfect;
+    gGalagaContinues = gBootContinues;
+    gGalagaCheat = gBootCheat;
 }
 
 extern s32 D_800B8004;

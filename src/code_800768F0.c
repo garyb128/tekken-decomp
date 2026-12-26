@@ -1447,14 +1447,14 @@ s32 InitBgm();
 s32 CopyBootResult();
 s32 MuteCd();
 s32 printf();
-s32 func_80086EB8();
+s32 CdSetDebug();
 s32 func_80089144();
 extern s32 sCdReady;
 extern s32 gCdMode;
 
 void InitCd(void) {
     func_80089144(0);
-    func_80086EB8(0);
+    CdSetDebug(0);
     InitCpxFiles();
     InitMovies();
     InitBgm();

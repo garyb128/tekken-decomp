@@ -1,0 +1,46 @@
+name: Tekken (USA) SLUS-00006, SLUS_000.06, the boot program with Galaga
+sha1: 0c3e1cdd7926877e3ba0da0ed3c719b1addf4bba
+options:
+  basename: galaga
+  target_path: ../disc/SLUS_000.06
+  elf_path: build/galaga.elf
+  base_path: .
+  platform: psx
+  compiler: GCC
+  ld_script_path: build/galaga.ld
+  asm_path: asm
+  asset_path: assets
+  src_path: src
+  build_path: build
+  find_file_boundaries: yes
+  migrate_rodata_to_functions: yes
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  symbol_addrs_path: symbol_addrs.txt
+  undefined_funcs_auto_path: build/undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/undefined_syms_auto.txt
+  subalign: 4
+  ld_align_section_vram_end: no
+  ld_align_segment_vram_end: no
+segments:
+  - [0x0, header]
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x80150000
+    subsegments:
+      - [0x800, .rodata, main] # 0x80150000
+      - [0x94C, .rodata, load] # 0x8015014C
+      - [0xCD4, .rodata, galaga] # 0x801504D4
+      - [0xE68, .rodata, libgpu] # 0x80150668
+      - [0xED0, rodata, psyq_ro] # 0x801506D0, Sony libraries
+      - [0x1A6C, c, main] # 0x8015126C
+      - [0x32CC, c, movie] # 0x80152ACC
+      - [0x3D50, c, load] # 0x80153550
+      - [0x4B64, c, galaga] # 0x80154364
+      - [0x8980, asm, stubs] # 0x80158180
+      - [0x8A2C, c, libgpu] # 0x8015822C
+      - [0xB020, asm, start] # 0x8015A820
+      - [0xB0E4, c, boot] # 0x8015A8E4, MIPS C 2.11
+      - [0xB274, asm, psyq] # 0x8015AA74, Sony libraries
+      - [0x1FAF8, data, data] # 0x8016F2F8
+  - [0x71000]

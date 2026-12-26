@@ -52,7 +52,7 @@ segments:
       - [0xB194, .rodata, code_80068C74] # 0x8001A994
       - [0xB428, .rodata, code_8006AAB8] # 0x8001AC28
       - [0xC6CC, .rodata, code_80070314] # 0x8001BECC
-      - [0xD1D8, .rodata, code_8007666C] # 0x8001C9D8
+      - [0xD1A0, .rodata, libgpu] # 0x8001C9A0
       - [0xD208, .rodata, code_800768F0] # 0x8001CA08
       - [0xDBE8, rodata, tables_8001D3E8] # 0x8001D3E8
       - [0xE6D0, .rodata, code_80079D8C] # 0x8001DED0
@@ -80,7 +80,7 @@ segments:
       - [0x59474, c, code_80068C74]   # 0x80068C74
       - [0x5B2B8, c, code_8006AAB8]   # 0x8006AAB8
       - [0x60B14, c, code_80070314]   # 0x80070314
-      - [0x66E6C, c, code_8007666C]   # 0x8007666C
+      - [0x6496C, c, libgpu] # 0x8007416C, Sony library, shared with galaga/
       - [0x66F60, c, boot]            # 0x80076760, MIPS C 2.11
       - [0x670F0, c, code_800768F0]   # 0x800768F0
       - [0x6A58C, c, code_80079D8C]   # 0x80079D8C

@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
 """Split disc/TEKKEN.EXE, compile src/, link, and compare with the original.
+With `GALAGA=1` in the environment, or `galaga` as an argument: the same for the boot program, in galaga/.
   build.py            incremental build + SHA-1 check
   build.py --split    re-run splat first (after editing tekken.yaml or symbol_addrs.txt)
 """
 import glob, hashlib, os, re, shutil, struct, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.abspath(__file__))
+if 'galaga' in sys.argv or os.environ.get('GALAGA'):
+    os.environ['GALAGA'] = '1'       # worker processes import this file again
+    ROOT += '/galaga'
+    NAME, BASE, EXE, OUT = 'galaga', 0x80150000, '../disc/SLUS_000.06', 'build/SLUS_000.06'
+    MIPS_CC = {'src/boot.c': 0x801AD58C}
+else:
+    NAME, BASE, EXE, OUT = 'tekken', 0x80010000, 'disc/TEKKEN.EXE', 'build/TEKKEN.EXE'
+    MIPS_CC = {'src/boot.c': 0x800A1834}
+# MIPS_CC: files built with Sony's MIPS C 2.11 instead of GCC, and the address of their data
 T = os.environ.get('PSX_TOOLCHAIN', os.path.expanduser('~/psx-decomp'))
 GCC = os.environ.get('PSX_GCC', '2.5.7')
 CFLAGS = '-O2 -G0 -mips1 -mgas -msoft-float -quiet'.split()
 MIPS = T + '/bin/mips-linux-gnu-'
 AS = [MIPS + 'as', '-EL', '-march=r3000', '-mtune=r3000', '-mabi=32', '-G0', '-no-pad-sections', '-Iinclude', '-I.']
 INCLUDE = 'include'
-MIPS_CC = {'src/boot.c': 0x800A1834}   # built with Sony's MIPS C 2.11 instead of GCC: file -> address of its data
-EXE, OUT = 'disc/TEKKEN.EXE', 'build/TEKKEN.EXE'
 
 def run(cmd, data=None):
     r = subprocess.run(cmd, input=data, capture_output=True)
@@ -41,7 +49,7 @@ def maspsx(asm):
 def compile_c(src, obj, gcc=GCC, cflags=CFLAGS):
     g = f'{T}/gcc/{gcc}/'
     # the period cpp is 32-bit and cannot stat files on a Windows drive
-    pre = run([T + '/bin/cpp', '-P', '-undef', '-D__GNUC__=2', '-Dmips', '-D__mips__', '-D_LANGUAGE_C', '-I' + INCLUDE, src])
+    pre = run([T + '/bin/cpp', '-P', '-undef', '-D__GNUC__=2', '-Dmips', '-D__mips__', '-D_LANGUAGE_C', '-I' + INCLUDE] + ['-I../include'] * (NAME == 'galaga') + [src])
     asm = run([g + 'cc1'] + cflags, pre)
     run(AS + ['-o', obj, '-'], maspsx(asm))
 
@@ -56,7 +64,7 @@ def compile_mips(src, obj):
     _, code, relptr, nrel = sect[b'.text']
     dstart, data, _, _ = sect[b'.data']
     # the strings are still linked from the split, so they have to be the same ones
-    at = MIPS_CC[src] - 0x80010000 + 0x800
+    at = MIPS_CC[src] - BASE + 0x800
     if data.rstrip(b'\0') != exe[at:at + len(data)].rstrip(b'\0'): sys.exit(f'{src}: data differs from the original')
     names, (count, ext) = struct.unpack_from('>i', d, symptr + 68)[0], struct.unpack_from('>ii', d, symptr + 88)
     syms = []
@@ -88,7 +96,7 @@ def compile_mips(src, obj):
 
 def build_obj(src):
     obj = f'build/{src}.o'
-    deps = [src] + glob.glob('include/*')
+    deps = [src] + glob.glob('include/*') + glob.glob('../include/*') * (NAME == 'galaga')
     if src.startswith('src/'):       # INCLUDE_ASM pulls in split files
         deps += glob.glob(f'asm/nonmatchings/{src[4:-2]}/*.s')
     if os.path.exists(obj) and os.path.getmtime(obj) > max(map(os.path.getmtime, deps)): return
@@ -114,7 +122,7 @@ def fix_asm():
             at = m and (int(m[2][2:], 16) if m[2].startswith('D_8') else names.get(m[2], 1))
             if m and at % 4 == 0: t = f".align {2 if (at - start[m[1]]) % 8 else 3}\n" + t
             if t != text[f]: open(f, 'w').write(t)
-        start = {n: int(a, 16) + 0x8000F800 for a, n in re.findall(r'\[0x(\w+), \.rodata, (\w+)\]', open('tekken.yaml').read())}
+        start = {n: int(a, 16) + BASE - 0x800 for a, n in re.findall(r'\[0x(\w+), \.rodata, (\w+)\]', open(NAME + '.yaml').read())}
         names = data_names()
         targets = {l for f in files if '/data/' in f for l in re.findall(r'\.word (\.L[0-9A-F]{8})', text[f])}
         list(ex.map(fix, files))
@@ -125,10 +133,10 @@ def fix_asm():
 
 def main():
     os.chdir(ROOT)
-    if '--split' in sys.argv or not os.path.exists('build/tekken.ld'):
+    if '--split' in sys.argv or not os.path.exists(f'build/{NAME}.ld'):
         for d in ('asm', 'build'): shutil.rmtree(d, ignore_errors=True)
         os.makedirs('build')
-        run([T + '/venv/bin/splat', 'split', 'tekken.yaml'])
+        run([T + '/venv/bin/splat', 'split', NAME + '.yaml'])
         fix_asm()
     srcs = ['asm/header.s'] + glob.glob('asm/*.s') + glob.glob('asm/data/*.s') + glob.glob('src/**/*.c', recursive=True)
     with ProcessPoolExecutor() as ex: list(ex.map(build_obj, set(srcs)))
@@ -136,10 +144,10 @@ def main():
     names = {n: int(n[2:], 16) for f in glob.glob('asm/nonmatchings/*/*.s') + glob.glob('src/*.c')
              for n in re.findall(r'(?:%lo\(|^extern .*?\b)(D_80[01][0-9A-F]{5})\b', open(f).read(), re.M)} | data_names()
     open('build/strings.ld', 'w').write(''.join(f'PROVIDE({n} = 0x{a:X});\n' for n, a in sorted(names.items())))
-    run([MIPS + 'ld', '-EL', '--no-check-sections', '-nostdlib', '-T', 'build/tekken.ld',
+    run([MIPS + 'ld', '-EL', '--no-check-sections', '-nostdlib', '-T', f'build/{NAME}.ld',
          '-T', 'build/undefined_syms_auto.txt', '-T', 'build/undefined_funcs_auto.txt', '-T', 'build/strings.ld',
-         '-Map', 'build/tekken.map', '-o', 'build/tekken.elf'])
-    run([MIPS + 'objcopy', '-O', 'binary', 'build/tekken.elf', OUT])
+         '-Map', f'build/{NAME}.map', '-o', f'build/{NAME}.elf'])
+    run([MIPS + 'objcopy', '-O', 'binary', f'build/{NAME}.elf', OUT])
     a, b = open(OUT, 'rb').read(), open(EXE, 'rb').read()
     if a == b:
         print(f'OK  {OUT} matches the original ({hashlib.sha1(a).hexdigest()})')
@@ -147,6 +155,6 @@ def main():
         todo, done = len(re.findall(r'^INCLUDE_ASM', code, re.M)), len(re.findall(r'^(?!static inline|typedef|struct|union|enum)\w[^\n]*\{$', code, re.M))
         return print(f'{done}/{done + todo} game functions in C')
     at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-    sys.exit(f'MISMATCH  sizes {len(a)}/{len(b)}, first difference at file 0x{at:X} (0x{at - 0x800 + 0x80010000:08X})')
+    sys.exit(f'MISMATCH  sizes {len(a)}/{len(b)}, first difference at file 0x{at:X} (0x{at - 0x800 + BASE:08X})')
 
 if __name__ == '__main__': main()
