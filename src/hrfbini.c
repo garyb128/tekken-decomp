@@ -4,7 +4,7 @@ extern s16 gLoadedStage;
 extern u8 gWorkBuffer[];
 extern u8 gStageData[];
 
-void LoadStage(n) s16 n; {
+void LoadStage(s16 n) {
     s32 i;
     u32 size;
     s32 *t;

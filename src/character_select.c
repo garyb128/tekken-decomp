@@ -115,7 +115,7 @@ void StartContinue(void) {
     gContinueTick = 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80068C74", gCharListSpacing);
+INCLUDE_RODATA("asm/nonmatchings/character_select", gCharListSpacing);
 
 extern u16 gPlayerJoined[];
 extern u16 gCreditsUsed[];
@@ -179,7 +179,7 @@ s32 UpdateContinue(s32 n, s32 m) {
     return 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80068C74", sGameOver);
+INCLUDE_RODATA("asm/nonmatchings/character_select", sGameOver);
 
 extern Fighter gFighters[2];
 extern u16 gFrameCount;
@@ -606,7 +606,7 @@ s32 GetPadCharacter(pad, def) u16 pad; s32 def; {
 extern u16 gWinStreak;
 extern u16 gStreakSide;
 
-void ResetWinStreak(side) s16 side; {
+void ResetWinStreak(s16 side) {
     gStreakSide = side;
     gWinStreak = 0;
 }
@@ -718,11 +718,11 @@ void DrawVersusBackground(s32 n) {
     gPrimPtr = (u8 *) p;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80068C74", gVersusBgColors);
+INCLUDE_RODATA("asm/nonmatchings/character_select", gVersusBgColors);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80068C74", gVersusBgCorners);
+INCLUDE_RODATA("asm/nonmatchings/character_select", gVersusBgCorners);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80068C74", D_8001AADC);
+INCLUDE_RODATA("asm/nonmatchings/character_select", D_8001AADC);
 
 void DrawVersusName(s32 n, u32 who) {
     u16 x = n * 80 + 0x80;

@@ -13,7 +13,7 @@ extern u16 gFrameCount;
 extern s32 gDebugLevelIndex;
 extern s16 gDebugLevels[];
 
-void EditDebugLevels(n) s16 n; {
+void EditDebugLevels(s16 n) {
     if (n == 1) {
         if (gPadPressed & 0x80) {
             gDebugLevelIndex++;
@@ -128,13 +128,13 @@ Rule *FindCancel(p, v, a, b) Rule *p; s16 v; s32 a; s32 b; {
     return p;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", gHitMashLimits);
+INCLUDE_RODATA("asm/nonmatchings/combat_render", gHitMashLimits);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", gHitMashCounts);
+INCLUDE_RODATA("asm/nonmatchings/combat_render", gHitMashCounts);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", gThrowMashLimits);
+INCLUDE_RODATA("asm/nonmatchings/combat_render", gThrowMashLimits);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", gThrowMashCounts);
+INCLUDE_RODATA("asm/nonmatchings/combat_render", gThrowMashCounts);
 
 extern u32 gFightDistance;
 extern u32 gRoundTimer;
@@ -1250,7 +1250,7 @@ void DrawOrderingTable(GsOT *ot) {
 s32 DrawPrim();
 s32 SetDrawMode();
 
-void SetTexWindowWidth(width) s16 width; {
+void SetTexWindowWidth(s16 width) {
     s32 prim[4];
     s32 rect[2];
 
@@ -1362,9 +1362,9 @@ void CopyPixelBlock(u16 *src, s32 stride, s32 left, s32 top, u16 *dst, s32 w, s3
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", sBadTexPrim);
+INCLUDE_RODATA("asm/nonmatchings/combat_render", sBadTexPrim);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", sTexCoords);
+INCLUDE_RODATA("asm/nonmatchings/combat_render", sTexCoords);
 
 extern s32 (*GPU_printf)();
 
@@ -2546,7 +2546,7 @@ s32 ReadMotionBits(s32 n) {
     return r;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_8004B334", gIdentityMatrix);
+INCLUDE_RODATA("asm/nonmatchings/combat_render", gIdentityMatrix);
 
 void DecodeMotion(u16 *src, u16 *dst, s32 frame, s32 n) {
     u16 *tbl = src + 1;

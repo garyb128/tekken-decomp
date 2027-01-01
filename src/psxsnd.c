@@ -9,7 +9,7 @@ INCLUDE_RODATA("asm/nonmatchings/psxsnd", gVab3SpuAddress);
 
 extern s8 gVabHead1[], gVabHead2[];
 
-s8 *GetVabHeadBuffer(id) s16 id; {
+s8 *GetVabHeadBuffer(s16 id) {
     switch (id) {
     case 2:
         return (s8 *) 0x80130000;
@@ -110,7 +110,7 @@ void LoadEndingVab(void) {
 
 extern s32 gVabSpuAddresses[];
 
-void loadVabHead(id) s16 id; {
+void loadVabHead(s16 id) {
     s16 vab;
     s32 head;
 
@@ -126,7 +126,7 @@ void loadVabHead(id) s16 id; {
 
 extern u8 gLoadBuffer[];
 
-void loadVabBody(vab) s16 vab; {
+void loadVabBody(s16 vab) {
     u8 *body;
     s16 r;
 
@@ -791,7 +791,7 @@ void UpdateScreenSides(Fighter *a, Fighter *b) {
 
 extern s16 gScreenSides[];
 
-s16 GetScreenSide(side) s16 side; {
+s16 GetScreenSide(s16 side) {
     return ((s16 *) gScreenSides)[side];
 }
 

@@ -5,7 +5,7 @@ extern s32 *gHitEffectFrame;
 extern s32 *gHitEffectReplayFrame;
 extern s32 gHitEffectFrames[];
 
-void StartHitEffectReplay(frames) s16 frames; {
+void StartHitEffectReplay(s16 frames) {
     if (frames < 0 || frames >= 300) {
         printf("Error! in hrefctrp.c line:%d\nreplay frame too large.(%d)\n", 158, frames);
     }
@@ -19,7 +19,7 @@ typedef struct { s32 x, y, z; u16 a, b, c; u8 r, g; } Ent;
 typedef struct { s32 x, y, z, w; u16 a, b, c; } Pos;
 extern Ent gHitEffectLog[];
 
-void ReplayHitEffects(flag) s16 flag; {
+void ReplayHitEffects(s16 flag) {
     Pos pos;
     Ent *p;
     s16 n;
@@ -129,7 +129,7 @@ void StartSmoke(s32 *pos) {
 typedef struct { s16 tick; u8 p2[0xE]; u8 puffs[6][60]; u8 polys[2][240]; } Ent_EDB8;
 extern s32 gActiveBuffer;
 
-void UpdateSmoke(a) s16 a; {
+void UpdateSmoke(s16 a) {
     s16 i;
     s32 fl;
     s16 k;
@@ -162,7 +162,7 @@ void UpdateSmoke(a) s16 a; {
 
 void UpdateSmoke();
 
-void DrawSmoke(step) s16 step; {
+void DrawSmoke(s16 step) {
     UpdateSmoke(step);
 }
 

@@ -151,7 +151,7 @@ void LoadTimInPlace(void) {
     DrawSync(0);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", sTimOpenError);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", sTimOpenError);
 
 typedef struct { u32 mode; u16 *crect; s32 caddr; u16 *prect; s32 paddr; } Tim;
 
@@ -205,17 +205,17 @@ u32 ToBcd(u32 n) {
     return r;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gPowersOfTen);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gPowersOfTen);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gSmallGlyphs);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gSmallGlyphs);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gBigGlyphs);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gBigGlyphs);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gBigGlyphWidths);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gBigGlyphWidths);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gMediumGlyphWidths);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gMediumGlyphWidths);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gSmallGlyphWidths);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gSmallGlyphWidths);
 
 typedef struct { s32 f0; void *f4; u8 p8[0x1C]; } Pa;
 extern s8 gSmallGlyphs[];
@@ -508,9 +508,9 @@ void SetSmallFont(s32 font) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gTinyGlyphs16);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gTinyGlyphs16);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gTinyGlyphs12);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gTinyGlyphs12);
 
 typedef struct { u8 u, v; } JUv;
 extern u8 *gPrimPtr;
@@ -778,13 +778,13 @@ s32 CheckChallenger(side) s32 side; {
 
 extern u8 gTitleEntry;
 
-void SetTitleEntry(entry) s8 entry; {
+void SetTitleEntry(s8 entry) {
     gTitleEntry = entry;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gGradientBands);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gGradientBands);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gTitleEntrySteps);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gTitleEntrySteps);
 
 s32 func_800624D4();
 s32 func_800628D4();
@@ -1607,7 +1607,7 @@ s32 IsLongMatchStreak(u32 streak) {
 
 extern u8 gSelectHintSide;
 
-void SetSelectHintSide(side) s8 side; {
+void SetSelectHintSide(s8 side) {
     gSelectHintSide = side;
 }
 
@@ -1660,25 +1660,25 @@ void DrawSelectHint(void) {
     gPrimPtr = (u8 *) p;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gImages);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gImages);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gHandicapLife);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gHandicapLife);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gRoundTimerLayout);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gRoundTimerLayout);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gLifeBarLayout);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gLifeBarLayout);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gLifeBarCluts);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gLifeBarCluts);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gStageNameWidths);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gStageNameWidths);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gFighterNameWidthTable);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gFighterNameWidthTable);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gNameMarks);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gNameMarks);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gFighterNameClutTable);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gFighterNameClutTable);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gStreakStyles);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gStreakStyles);
 
 extern u16 gFrameCount;
 
@@ -1915,13 +1915,13 @@ void InitSelectCursor(s32 n) {
     c->a = 0xFF;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gHeaderX);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gHeaderX);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gJoinPromptX);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gJoinPromptX);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", sGameOverHeader);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", sGameOverHeader);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80062B4C", gSelectLabels);
+INCLUDE_RODATA("asm/nonmatchings/title_screen", gSelectLabels);
 
 typedef struct { u8 st, idx, f2, ch, f4, effect; u16 effectFrames; } Sel;
 extern u16 gPadRepeat[];

@@ -231,7 +231,7 @@ match, and in the GTE loops, `TestHits`, `ReadCdFile` and `LoadStage` it looks d
 | Sony libraries | `8007C2C8`-`80097F38`, May 1995 era. Kept as assembly; 194 functions named by signature |
 | Data | `80097F38`-`800B8000` |
 
-- Source file names (`battle.c`, `hrbg.c`, ...) come from error strings in the game. `code_*.c` are unnamed.
+- Source file names (`battle.c`, `hrbg.c`, ...) come from error strings in the game. The descriptive names in `src/` label unnamed code groups by what their functions do; they are not recovered original filenames. Their start addresses are recorded in `tekken.yaml`. A group may combine more than one original file.
 - GCC writes each file's strings and jump tables in function order, and aligns tables to 8 bytes from the start
   of the file's data. File boundaries here follow from that. They are consistent with the data, but one can still
   be a few functions off, and a `code_*.c` may be more than one original file.

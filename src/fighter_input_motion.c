@@ -235,73 +235,73 @@ end:
     return r;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand2);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand2);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand3);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand3);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand12);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand12);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand13);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand13);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand14);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand14);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand15);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand15);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand16);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand16);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand17);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand17);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand18);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand18);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand19);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand19);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand20);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand20);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand21);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand21);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand22);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand22);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand23);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand23);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand24);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand24);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand25);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand25);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand26);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand26);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand27);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand27);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand28);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand28);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand29);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand29);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand30);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand30);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand31);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand31);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand32);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand32);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand33);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand33);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand34);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand34);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand35);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand35);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand36);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand36);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand37);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand37);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand38);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand38);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand39);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand39);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand40);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand40);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand41);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand41);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gCommand42);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gCommand42);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", gDirectionMap);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", gDirectionMap);
 
 typedef struct { u8 p0[0x1F4]; s32 inputPos; u8 input, inputLog; u8 p1FA[0xB6]; s32 heldButton1, heldButton2, heldButton3, heldButton4; } Ob2;
 
@@ -481,7 +481,7 @@ s32 *GetCommand(s32 command) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80049AE0", D_800107A0);
+INCLUDE_RODATA("asm/nonmatchings/fighter_input_motion", D_800107A0);
 
 s32 printf();
 extern s32 gCommonAnims;

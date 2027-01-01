@@ -1,11 +1,11 @@
 #include "common.h"
 #include "fighter.h"
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", gVersusRowHeights);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", gVersusRowHeights);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", gVersusResultX);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", gVersusResultX);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", D_8001BF00);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", D_8001BF00);
 
 extern u16 gFrameCount;
 extern const char sVersus1P[];
@@ -151,19 +151,19 @@ s32 UpdateVersusPlayer(s32 i) {
     return 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", sVersus1P);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", sVersus1P);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", sVersus2P);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", sVersus2P);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", sWinsLosesDraws);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", sWinsLosesDraws);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", sDrawsLosesWins);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", sDrawsLosesWins);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", sVersusTotal);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", sVersusTotal);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", gVersusSelectX);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", gVersusSelectX);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", D_8001BF80);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", D_8001BF80);
 
 extern const u16 gVersusSelectX[][3];
 
@@ -393,9 +393,9 @@ void InitOptions(void) {
     CheckDevilUnlock();
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", gButtonBits);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", gButtonBits);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", gFixedKeyBits);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", gFixedKeyBits);
 
 extern s16 gModeStep;
 extern s16 gGameMode;
@@ -767,15 +767,15 @@ void ResetCustomKeys(s32 n) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", D_8001C2B4);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", D_8001C2B4);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", gKeyLabelUvs);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", gKeyLabelUvs);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", gKeyLabelPositions);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", gKeyLabelPositions);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", gKeyLabelLines);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", gKeyLabelLines);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", D_8001C328);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", D_8001C328);
 
 extern u16 gPadHeld[];
 extern u8 gPadTypes[];
@@ -979,7 +979,7 @@ void DrawMenuHelp(void) {
     jprint2("%h%v%cEXIT %c: PUSH c,d,e OR f", 4, 0x1B, 6, 0);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", D_8001C3B8);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", D_8001C3B8);
 
 void DrawMenuCursor(x, y, n) u16 x; u16 y; u32 n; {
     TILE *p;
@@ -1317,7 +1317,7 @@ void UnpackSave(Save *s) {
     CopyCharacterUse((s32 *) &gCharacterUse, s->last);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80070314", gSaveIcon);
+INCLUDE_RODATA("asm/nonmatchings/menus_options", gSaveIcon);
 
 void DrawCardMessage(char *a, s32 b) {
     char buf[0x100] = "%c%h%v";

@@ -7,15 +7,15 @@ extern Loc gTracks[];
 extern Movie *gMovie;
 extern s32 gVlcBuffers[];
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", gTrackVolumes);
+INCLUDE_RODATA("asm/nonmatchings/disc_movie_audio", gTrackVolumes);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", D_8001DED4);
+INCLUDE_RODATA("asm/nonmatchings/disc_movie_audio", D_8001DED4);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", gStageTracks);
+INCLUDE_RODATA("asm/nonmatchings/disc_movie_audio", gStageTracks);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", gBgmTrackSets);
+INCLUDE_RODATA("asm/nonmatchings/disc_movie_audio", gBgmTrackSets);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdReady);
+INCLUDE_RODATA("asm/nonmatchings/disc_movie_audio", sCdReady);
 
 typedef struct { s32 name, path, state; Loc pos; u32 size; u8 rest[16]; } Cpx;
 extern u32 gCdMode;
@@ -230,17 +230,17 @@ s32 ReadFileByName(s32 name, s32 dst) {
     return f.size;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdFilePos);
+INCLUDE_RODATA("asm/nonmatchings/disc_movie_audio", sCdFilePos);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdFileSize);
+INCLUDE_RODATA("asm/nonmatchings/disc_movie_audio", sCdFileSize);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdSeekFailed);
+INCLUDE_RODATA("asm/nonmatchings/disc_movie_audio", sCdSeekFailed);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdReadFailed);
+INCLUDE_RODATA("asm/nonmatchings/disc_movie_audio", sCdReadFailed);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdReadError);
+INCLUDE_RODATA("asm/nonmatchings/disc_movie_audio", sCdReadError);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", sCdReadComplete);
+INCLUDE_RODATA("asm/nonmatchings/disc_movie_audio", sCdReadComplete);
 
 void StopBgm();
 s32 CdControl();
@@ -550,7 +550,7 @@ void CpxSectorLoaded(void) {
     CpxNextSector();
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80079D8C", gEndingMovies);
+INCLUDE_RODATA("asm/nonmatchings/disc_movie_audio", gEndingMovies);
 
 void CpxNextSector(void) {
     s32 r = 7;

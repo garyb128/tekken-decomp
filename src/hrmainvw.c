@@ -1356,7 +1356,7 @@ void DrawHimo(side, step) s16 side; s16 step; {
 
 extern s16 gArctanTable[];
 
-s16 Arctan(ratio) s16 ratio; {
+s16 Arctan(s16 ratio) {
     s32 i = ratio / 4;
     s16 v;
 

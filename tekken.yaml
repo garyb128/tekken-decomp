@@ -28,11 +28,11 @@ segments:
     start: 0x800
     vram: 0x80010000
     subsegments:
-      - [0x800, .rodata, code_8004488C] # 0x80010000
-      - [0x85C, .rodata, code_80045130] # 0x8001005C
+      - [0x800, .rodata, startup_math] # 0x80010000
+      - [0x85C, .rodata, round_flow] # 0x8001005C
       - [0xB9C, .rodata, battle] # 0x8001039C
-      - [0xC18, .rodata, code_80049AE0] # 0x80010418
-      - [0x57C4, .rodata, code_8004B334] # 0x80014FC4
+      - [0xC18, .rodata, fighter_input_motion] # 0x80010418
+      - [0x57C4, .rodata, combat_render] # 0x80014FC4
       - [0x5B10, .rodata, actor] # 0x80015310
       - [0x6A88, .rodata, psxsnd] # 0x80016288
       - [0x6E88, .rodata, hrmainvw] # 0x80016688
@@ -46,22 +46,22 @@ segments:
       - [0x7DBC, .rodata, hrldtim] # 0x800175BC
       - [0x7E38, rodata, tables_80017638] # 0x80017638
       - [0xA63C, .rodata, hratrvw] # 0x80019E3C
-      - [0xA768, .rodata, code_80060488] # 0x80019F68
-      - [0xA79C, .rodata, code_800627B0] # 0x80019F9C
-      - [0xA848, .rodata, code_80062B4C] # 0x8001A048
-      - [0xB194, .rodata, code_80068C74] # 0x8001A994
-      - [0xB428, .rodata, code_8006AAB8] # 0x8001AC28
-      - [0xC6CC, .rodata, code_80070314] # 0x8001BECC
+      - [0xA768, .rodata, camera_image_queue] # 0x80019F68
+      - [0xA79C, .rodata, join_menu] # 0x80019F9C
+      - [0xA848, .rodata, title_screen] # 0x8001A048
+      - [0xB194, .rodata, character_select] # 0x8001A994
+      - [0xB428, .rodata, credits_rankings] # 0x8001AC28
+      - [0xC6CC, .rodata, menus_options] # 0x8001BECC
       - [0xD1A0, .rodata, libgpu] # 0x8001C9A0
-      - [0xD208, .rodata, code_800768F0] # 0x8001CA08
+      - [0xD208, .rodata, cpu_ai] # 0x8001CA08
       - [0xDBE8, rodata, tables_8001D3E8] # 0x8001D3E8
-      - [0xE6D0, .rodata, code_80079D8C] # 0x8001DED0
+      - [0xE6D0, .rodata, disc_movie_audio] # 0x8001DED0
       - [0xECDC, rodata, tables_8001E4DC] # 0x8001E4DC
-      - [0x3508C, c, code_8004488C]   # 0x8004488C
-      - [0x35930, c, code_80045130]   # 0x80045130
+      - [0x3508C, c, startup_math]   # 0x8004488C
+      - [0x35930, c, round_flow]   # 0x80045130
       - [0x39AE0, c, battle]          # 0x800492E0
-      - [0x3A2E0, c, code_80049AE0]   # 0x80049AE0
-      - [0x3BB34, c, code_8004B334]   # 0x8004B334
+      - [0x3A2E0, c, fighter_input_motion]   # 0x80049AE0
+      - [0x3BB34, c, combat_render]   # 0x8004B334
       - [0x42358, c, actor]           # 0x80051B58
       - [0x437BC, c, psxsnd]          # 0x80052FBC
       - [0x45D34, c, hrmainvw]        # 0x80055534
@@ -74,17 +74,17 @@ segments:
       - [0x4F8C4, c, hrsmkrp]         # 0x8005F0C4
       - [0x4FC9C, c, hrldtim]         # 0x8005F49C
       - [0x50418, c, hratrvw]         # 0x8005FC18
-      - [0x50C88, c, code_80060488]   # 0x80060488
-      - [0x52FB0, c, code_800627B0]   # 0x800627B0
-      - [0x5334C, c, code_80062B4C]   # 0x80062B4C
-      - [0x59474, c, code_80068C74]   # 0x80068C74
-      - [0x5B2B8, c, code_8006AAB8]   # 0x8006AAB8
-      - [0x60B14, c, code_80070314]   # 0x80070314
+      - [0x50C88, c, camera_image_queue]   # 0x80060488
+      - [0x52FB0, c, join_menu]   # 0x800627B0
+      - [0x5334C, c, title_screen]   # 0x80062B4C
+      - [0x59474, c, character_select]   # 0x80068C74
+      - [0x5B2B8, c, credits_rankings]   # 0x8006AAB8
+      - [0x60B14, c, menus_options]   # 0x80070314
       - [0x6496C, c, libgpu] # 0x8007416C, Sony library, shared with galaga/
       - [0x66F60, c, boot]            # 0x80076760, MIPS C 2.11
       - [0x670F0, c, warmboot]        # 0x800768F0
-      - [0x67100, c, code_800768F0]   # 0x80076900
-      - [0x6A58C, c, code_80079D8C]   # 0x80079D8C
+      - [0x67100, c, cpu_ai]   # 0x80076900
+      - [0x6A58C, c, disc_movie_audio]   # 0x80079D8C
       - [0x6CAB0, c, stubs]           # 0x8007C2B0
       - [0x6CAC8, asm, psyq]            # 0x8007C2C8, Sony libraries
       - [0x88738, data, data]     # 0x80097F38

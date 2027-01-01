@@ -8,7 +8,7 @@ extern UploadTag *gSmokeFrame;
 extern UploadTag * gSmokeReplayFrame;
 extern UploadTag gSmokeFrames[];
 
-void StartSmokeReplay(frames) s16 frames; {
+void StartSmokeReplay(s16 frames) {
     if (frames < 0 || frames >= 300) {
         printf("Error! in hrsmkrp.c line:%d\nreplay frame too large.(%d)\n", 158, frames);
     }
@@ -26,7 +26,7 @@ extern UploadTag *gSmokeReplayFrame;
 extern UploadTag gSmokeFrames[];
 extern Upload gSmokeLog[];
 
-void ReplaySmoke(step) s16 step; {
+void ReplaySmoke(s16 step) {
     if (step != 0) {
         Upload *p = (Upload *) ((*(s32 *) gSmokeReplayFrame & 0xFFFFFF) | ((s32) gSmokeLog & 0xFF000000));
         s16 n = gSmokeReplayFrame->count;

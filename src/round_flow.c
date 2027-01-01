@@ -566,7 +566,7 @@ void PlayRoundIntroVoice(void) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80045130", gRoundIntroVoices);
+INCLUDE_RODATA("asm/nonmatchings/round_flow", gRoundIntroVoices);
 
 s32 jprint();
 extern s16 gRoundNumber;

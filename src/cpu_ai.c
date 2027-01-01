@@ -193,13 +193,13 @@ void SelectCpu(s32 p) {
     gCpuFoe = gFighters;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_800768F0", gCharacterRanges);
+INCLUDE_RODATA("asm/nonmatchings/cpu_ai", gCharacterRanges);
 
-INCLUDE_RODATA("asm/nonmatchings/code_800768F0", gCpuCommandBits);
+INCLUDE_RODATA("asm/nonmatchings/cpu_ai", gCpuCommandBits);
 
-INCLUDE_RODATA("asm/nonmatchings/code_800768F0", gPadDirections);
+INCLUDE_RODATA("asm/nonmatchings/cpu_ai", gPadDirections);
 
-INCLUDE_RODATA("asm/nonmatchings/code_800768F0", sDebugDefault);
+INCLUDE_RODATA("asm/nonmatchings/cpu_ai", sDebugDefault);
 
 typedef struct { u8 p[0x64]; u32 mashInterval; } Lvl;
 typedef struct { s32 player; u32 time; s32 timeLimit; u16 pad, fE; s32 command, f14, motion, frame, comboLength; u8 p24[0x68]; s32 isGuarding, reactWait; s32 script, range, foeRange; Lvl *skillTable; s32 pA4[7]; s32 attackDelay, pC4[3], skill; } Think;
@@ -1166,7 +1166,7 @@ s32 CpuWantsAttack(void) {
     return r;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_800768F0", gCautionTable);
+INCLUDE_RODATA("asm/nonmatchings/cpu_ai", gCautionTable);
 
 u32 CpuRoll();
 s32 rand();
@@ -1468,6 +1468,6 @@ s32 FindCdFile(void) {
     return CdSearchFile() != 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_800768F0", D_8001CCF8);
+INCLUDE_RODATA("asm/nonmatchings/cpu_ai", D_8001CCF8);
 
-INCLUDE_RODATA("asm/nonmatchings/code_800768F0", gCpxFileInfo);
+INCLUDE_RODATA("asm/nonmatchings/cpu_ai", gCpxFileInfo);

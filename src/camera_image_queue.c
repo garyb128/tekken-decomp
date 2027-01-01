@@ -198,9 +198,9 @@ void UpdateRandomCamera(Fighter *a, Fighter *b) {
     SetCameraFixed(&gDemoCamera);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_80060488", gRandomCameraHeights);
+INCLUDE_RODATA("asm/nonmatchings/camera_image_queue", gRandomCameraHeights);
 
-INCLUDE_RODATA("asm/nonmatchings/code_80060488", gReplayCameraHeights);
+INCLUDE_RODATA("asm/nonmatchings/camera_image_queue", gReplayCameraHeights);
 
 typedef struct { s32 x, y, z, w; } Vec4;
 typedef struct { s16 player, rotX, rotY, rotZ; u8 p8[0x18]; s16 roundResult; u8 p22[0x2B6]; Vc rootPos; } Fj;

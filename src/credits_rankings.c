@@ -10,15 +10,15 @@ extern Row gVersusRecords[];
 extern Tri gVersusTotals[];
 extern u8 gVersusLastCharacter[];
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gGlyphNumbers);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gGlyphNumbers);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gLetterWheel);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gLetterWheel);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gRudeInitials);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gRudeInitials);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", D_8001B32C);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", D_8001B32C);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gInitialsGlyphs);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gInitialsGlyphs);
 
 typedef struct { u16 x, y, w, h; } URect;
 
@@ -744,7 +744,7 @@ void DrawCreditsMask(void) {
     gPrimPtr = (u8 *) p;
 }
 
-void DrawCreditsBackdrop(x) s16 x; {
+void DrawCreditsBackdrop(s16 x) {
     SPRT *p = (SPRT *) gPrimPtr;
     s32 i, j, y;
     s16 v;
@@ -790,7 +790,7 @@ void DrawCreditsBackdrop(x) s16 x; {
 
 extern s8 gEndingCharacter;
 
-void SetEndingCharacter(character) s8 character; {
+void SetEndingCharacter(s8 character) {
     gEndingCharacter = character;
 }
 
@@ -828,29 +828,29 @@ void InitRankings(void) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", sNameEntryCount);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", sNameEntryCount);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gDefaultTimeNames);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gDefaultTimeNames);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gStreakIcons);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gStreakIcons);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gRankLetters);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gRankLetters);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gNameImages);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gNameImages);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", D_8001B714);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", D_8001B714);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gUsageBarColors);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gUsageBarColors);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", D_8001B77C);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", D_8001B77C);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", D_8001B780);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", D_8001B780);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", D_8001B784);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", D_8001B784);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gRankingRowHeights);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gRankingRowHeights);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gBackdrops);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gBackdrops);
 
 extern s16 gGameMode;
 extern u16 gPadHeld[2];
@@ -1626,7 +1626,7 @@ void DrawInitials(x, y, name) s16 x; s16 y; u8 *name; {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", sCharFormat);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", sCharFormat);
 
 s32 jprint2();
 
@@ -1660,9 +1660,9 @@ void DrawPercent(x, y, v) s16 x; s16 y; u32 v; {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", sTwoDigitFormat);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", sTwoDigitFormat);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", sPercentFraction);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", sPercentFraction);
 
 void DrawPercentSmall(x, y, n) s16 x; s16 y; u32 n; {
     if (n >= 1000) {
@@ -2192,12 +2192,12 @@ s32 UpdateVersusResult(void) {
     return 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gFighterModelTable);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gFighterModelTable);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gSubBosses);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gSubBosses);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gHeihachiOpponents);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gHeihachiOpponents);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gUnlockBits);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gUnlockBits);
 
-INCLUDE_RODATA("asm/nonmatchings/code_8006AAB8", gCharListOrder);
+INCLUDE_RODATA("asm/nonmatchings/credits_rankings", gCharListOrder);

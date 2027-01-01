@@ -225,7 +225,7 @@ void PlayHitSe(c, n) s16 c; u8 n; {
     }
 }
 
-s32 ToMetalHitSe(se) s16 se; {
+s32 ToMetalHitSe(s16 se) {
     if (se == 0x10 || se == 0x16 || se == 0x18 || se == 0x19) {
         return 0x1B;
     }

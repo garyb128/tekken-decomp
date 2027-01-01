@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import build
 os.chdir(build.ROOT)
 
-SRC, OUT, AT = 'src/code_8004B334.c', 'build/nonmatching', 0x80300000
+SRC, OUT, AT = 'src/combat_render.c', 'build/nonmatching', 0x80300000
 STACK, RET = 0x801FFF00, 0xDEAD0000
 s32 = lambda v: (v & 0xFFFFFFFF ^ 0x80000000) - 0x80000000
 s16 = lambda v: (v & 0xFFFF ^ 0x8000) - 0x8000
