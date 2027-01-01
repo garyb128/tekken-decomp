@@ -1,83 +1,110 @@
 # Tekken (PS1, USA) matching decompilation
 
-Both programs on the disc (SLUS-00006), rebuilt byte for byte:
+This project rebuilds the two executable programs on the USA Tekken disc and compares each rebuilt file byte for byte with the original.
 
-| Program | What it is | SHA-1 | Game functions in C |
-|---|---|---|---|
-| `TEKKEN.EXE` | The game. `src/` | `7821de6f4ca42d2bc383dea5710573f4e6f9b191` | 729 of 729 |
-| `SLUS_000.06` | Boot program: Galaga, playable while Tekken loads. `galaga/` | `0c3e1cdd7926877e3ba0da0ed3c719b1addf4bba` | 60 of 60 |
+| Program | Role | SHA-1 | Game functions in C |
+|---|---|---|---:|
+| `TEKKEN.EXE` | Tekken | `7821de6f4ca42d2bc383dea5710573f4e6f9b191` | 729 / 729 |
+| `SLUS_000.06` | Galaga boot game, playable while Tekken loads | `0c3e1cdd7926877e3ba0da0ed3c719b1addf4bba` | 60 / 60 |
 
-No game data here. You need your own disc.
+**What the byte match proves:** the complete rebuilt executable has the same bytes as the disc executable. It does not mean every routine is written in C. Sony library routines remain assembly, and a few short routines use inline assembly to match instructions GCC would not emit.
 
-**This decompilation was done by AI.** Claude (Anthropic), working in Claude Code under a person's direction, wrote the C, the names, the
-comments, the tools and this README. The build proves that the code compiles to the original bytes. It does not prove that a name or a
-comment is right: those are the AI's reading of the code, so check them before you rely on them.
+Readable alternatives for `DrawFighterPart` and `MakeJointMatrix` are inside `#ifdef NON_MATCHING`. The normal build excludes them and uses the byte-matching implementations. `tools/check_nonmatching.py` can compare their writes with the original code in an interpreter; that is a behavior check, not a byte-match check.
 
-## Setup (Ubuntu or WSL, no root)
+**AI attribution:** Claude, working in Claude Code under a person's direction, wrote the C, names, comments, tools, and this README. The build verifies machine code, not whether inferred names or comments are correct. Treat those as hypotheses and check them before relying on them.
 
-    bash tools/toolchain.sh                      # installs to ~/psx-decomp
-    ~/psx-decomp/bin/chdman extractcd -i "Tekken (USA).chd" -o ~/tekken-disc/tekken.cue -ob ~/tekken-disc/tekken.bin
-    python3 tools/disc.py ~/tekken-disc/tekken.bin disc TEKKEN.EXE SLUS_000.06
-    python3 build.py                             # TEKKEN.EXE
-    python3 build.py galaga                      # SLUS_000.06
+The repository does not include disc data. Use your own copy of the game.
 
-## Names
+## Contents
 
-698 of 729 functions and about 845 globals have names. 31 functions and 44 globals are still `func_XXXXXXXX` /
-`D_XXXXXXXX`: 30 of those functions are empty, and of those globals 20 are tables no C code uses yet and 13 are written but never read.
+- [Quick start](#quick-start)
+- [Source map](#source-map)
+- [Names and confidence](#names-and-confidence)
+- [Matching a function](#matching-a-function)
+- [Compiler-specific notes](#compiler-specific-notes)
+- [What is known](#what-is-known)
+- [Galaga boot program](#galaga-boot-program)
+- [Credits](#credits)
 
-- Functions are `PascalCase`, globals `gCamelCase`.
-- Names that the game's own debug messages give away are kept as they are: `start_cd_read_complex`, `ActInit`, `LoadTiz`,
-  `reqLoadTiz`, `jprint`, `himoInit`.
-- Sony library code has its PsyQ name. Some of it sits among the game's code: libgpu in `libgpu.c`, and
-  C copies of libgs matrix functions.
-- All other names were worked out from what the code does, so they describe it but are not Namco's. If the purpose
-  is not clear, leave the address.
-- The entry function really was called `main`: with that name GCC adds the `__main` call the original has.
-- `include/fighter.h` has the shared structs, with offsets and comments: `Fighter`, `Motion` (a move), `Cancel`,
-  `HitReaction`, and `Cpu`. Some files keep a smaller local version, because the original only matches with other types.
-- Struct members are `camelCase`. About 15 are still `fXX` (their offset, purpose unknown); `pXX` is padding.
-- Fight flags have names in `include/fighter.h`: `GUARD_*` and `STANCE_*`, `STATE_*`, `ATTACK_*`. `STATE_GO`, `STATE_BACK`,
-  `STATE_LOW`, `STATE_SPECIAL` and the attack ranges come from the game's debug text. State bits 0x1000 and 0x2000 are unknown.
-- 9 accesses still use a raw offset (`M2C_FIELD(p, s16 *, 0x10)` or `*(s16 *) ((s8 *) p + 0x10)`). Some others index an
-  object as a plain array (`p[10]`).
-- `gCommandN` is the button sequence for command `-N` in a move's cancel list.
-- `gBootDoubleShip` to `gBootCheat` (0x80140000) are the results of the Galaga game, which the boot program leaves there.
-  Devil opens (`CheckDevilUnlock`) when the last stage was perfect, with at most one continue and without the double ship cheat.
-- Least certain members: `headX/Y/Z`, `throwEscapeChance`, `mashLeft`, `idleMoveChance`, `spacingTime`, `hasFallen`.
+## Quick start
 
-To add names, put `ADDRESS Name` lines in a file, run `python3 tools/rename.py FILE`, then `python3 build.py --split`.
-It must print `OK`. That proves nothing broke, not that a name is right. If the sizes differ, splat now leaves a table to a
-function that is already in C: add `// force_not_migration:True` to its line in `symbol_addrs.txt` and an `INCLUDE_RODATA`.
-For struct members, put `FILE STRUCT OLD NEW` lines in a file and run `python tools/fields.py FILE` (needs clang), then
-`python3 build.py`. Members of the shared structs are used in many files, so list each file that uses them, and edit
-`include/fighter.h` by hand.
+Run these commands from the project root in Ubuntu or WSL. The toolchain installs under your home directory; no root access is needed.
+
+```sh
+bash tools/toolchain.sh
+mkdir -p ~/tekken-disc
+~/psx-decomp/bin/chdman extractcd -i "Tekken (USA).chd" -o ~/tekken-disc/tekken.cue -ob ~/tekken-disc/tekken.bin
+python3 tools/disc.py ~/tekken-disc/tekken.bin disc TEKKEN.EXE SLUS_000.06
+python3 build.py
+python3 build.py galaga
+```
+
+The first build checks `TEKKEN.EXE`; the second checks the Galaga boot program `SLUS_000.06`. Both should print `OK`.
+
+## Source map
+
+The descriptive filenames group code by what its functions do. They are not recovered Namco filenames. Exact segment start addresses live in `tekken.yaml`; some groups may span more than one original source file.
+
+| File | Main contents |
+|---|---|
+| [startup_math.c](src/startup_math.c) | Entry point, startup checks, and math helpers |
+| [round_flow.c](src/round_flow.c) | Match and round state, fight HUD, winner and round-end flow |
+| [fighter_input_motion.c](src/fighter_input_motion.c) | Input history, command matching, motions, throws, and hit reactions |
+| [combat_render.c](src/combat_render.c) | Combat checks and rendering helpers |
+| [camera_image_queue.c](src/camera_image_queue.c) | Demo and fight cameras, image queue |
+| [join_menu.c](src/join_menu.c) | Free-play, start prompts, and join prompts |
+| [title_screen.c](src/title_screen.c) | Title flow, texture loading, title graphics |
+| [character_select.c](src/character_select.c) | Character list, continue, versus screen |
+| [credits_rankings.c](src/credits_rankings.c) | Ending, name entry, rankings, credits |
+| [menus_options.c](src/menus_options.c) | Versus select, options, records, memory card, key setup |
+| [cpu_ai.c](src/cpu_ai.c) | CPU decisions and move selection |
+| [disc_movie_audio.c](src/disc_movie_audio.c) | CD reads, movies, background music |
+
+## Names and confidence
+
+698 of 729 functions and about 845 globals have names. The remaining 31 functions and 44 globals use `func_XXXXXXXX` or `D_XXXXXXXX`. Thirty unnamed functions are empty. Of the unnamed globals, 20 are tables unused by C and 13 are written but never read.
+
+- Functions use `PascalCase`; globals use `gCamelCase`.
+- Names from the game's own debug messages are retained, including `start_cd_read_complex`, `ActInit`, `LoadTiz`, `reqLoadTiz`, `jprint`, and `himoInit`.
+- Sony library routines use their PsyQ names. Some are located inside the game-code range, including libgpu and C versions of libgs matrix functions.
+- Other names describe observed behavior; they are not verified Namco names. Keep the address when a purpose is uncertain.
+- The entry function is named `main`; GCC emits the original `__main` call for that name.
+- `include/fighter.h` defines shared structs and offsets for `Fighter`, `Motion`, `Cancel`, `HitReaction`, and `Cpu`. Some files use smaller local structs because those are needed to match the original.
+- Struct members use `camelCase`. About 15 remain `fXX` because their purpose is unknown; `pXX` marks padding.
+- Fight flags in `include/fighter.h` include `GUARD_*`, `STANCE_*`, `STATE_*`, and `ATTACK_*`. `STATE_GO`, `STATE_BACK`, `STATE_LOW`, `STATE_SPECIAL`, and attack ranges come from debug text. State bits `0x1000` and `0x2000` remain unknown.
+- Nine accesses still use raw offsets such as `M2C_FIELD(p, s16 *, 0x10)`; other code indexes objects as arrays, for example `p[10]`.
+- `gCommandN` stores the button sequence for command `-N` in a move's cancel list.
+- `gBootDoubleShip` through `gBootCheat` at `0x80140000` hold results left by Galaga. `CheckDevilUnlock` opens Devil when the last stage was perfect, with at most one continue and without the double-ship cheat.
+- Least certain members are `headX/Y/Z`, `throwEscapeChance`, `mashLeft`, `idleMoveChance`, `spacingTime`, and `hasFallen`.
+
+To add function or global names, put `ADDRESS Name` lines in a file, run `python3 tools/rename.py FILE`, then run `python3 build.py --split`. The build must print `OK`; this proves the binary still matches, not that the new name is right. If splitting leaves a table for a function already in C, add `// force_not_migration:True` to that function's line in `symbol_addrs.txt` and add an `INCLUDE_RODATA`.
+
+To rename struct members, put `FILE STRUCT OLD NEW` lines in a list and run `python3 tools/fields.py FILE` (requires clang), then run `python3 build.py`. Shared structs can affect many files; edit `include/fighter.h` by hand.
 
 ## Matching a function
 
-1. Find `INCLUDE_ASM(..., func_XXXXXXXX);` in `src/`. Its assembly is in `asm/nonmatchings/`.
-2. Write C for it in `scratch/draft/func_XXXXXXXX.c` (a first draft may be there already).
-   `python3 tools/compare.py scratch/draft/func_XXXXXXXX.c func_XXXXXXXX` shows the diff.
-3. On `MATCH`, run `python3 tools/land.py func_XXXXXXXX`, then `python3 build.py`. It must print `OK`.
+1. Find `INCLUDE_ASM(..., func_XXXXXXXX)` in `src/`. Its assembly is under `asm/nonmatchings/`.
+2. Draft C in `scratch/draft/func_XXXXXXXX.c`.
+3. Compare it with `python3 tools/compare.py scratch/draft/func_XXXXXXXX.c func_XXXXXXXX`.
+4. When it prints `MATCH`, run `python3 tools/land.py func_XXXXXXXX`, then `python3 build.py`. The build must print `OK`.
 
 After editing `tekken.yaml` or `symbol_addrs.txt`, run `python3 build.py --split`.
 
-| Tool | Does |
+| Tool | Purpose |
 |---|---|
-| `draft.py [MIN-MAX]` | Drafts every function still in assembly with m2c, tries known rewrites, keeps the best in `scratch/draft/` |
-| `sweep.py SECONDS FUNC...` | Tries small edits to a near miss (local types, statement order, loop headers). Saves a match; otherwise the best try goes to `FUNC.sweep.txt` |
-| `vary.py FILE.c [SECONDS]` | Tries every mix of the `«a\|b»` choices you write into a C file, keeps the best. `«1:a\|b» ... «1:c\|d»` pick together |
-| `permute.py [SECONDS] [MIN_SCORE] [MAX_SIZE] [JOBS]` | Runs decomp-permuter on near misses |
-| `check_nonmatching.py [CASES]` | Runs the `NON_MATCHING` C and the original code in a small interpreter and compares what they write |
-| `land.py [FUNC...]` | Moves matching drafts into `src/`, retesting every function in the file |
-| `rename.py NAMES.txt [--dry]` | Renames functions and globals everywhere from `ADDRESS Name` lines. Refuses names that are taken |
-| `fields.py LIST.txt [--dry]` | Renames members of structs declared in a source file. Clang tells which struct each use belongs to |
-| `tidy.py [FILE...]` | Simplifies machine-made C (brackets, raw offsets, `new_var` copies). Compiles after every edit and keeps only those that change no instruction. Run it in WSL |
+| `draft.py [MIN-MAX]` | Draft remaining assembly functions with m2c and known rewrites; keep the best in `scratch/draft/` |
+| `sweep.py SECONDS FUNC...` | Try local types, statement order, and loop headers; save a match or the best attempt |
+| `vary.py FILE.c [SECONDS]` | Try combinations of alternatives marked in a C file |
+| `permute.py [SECONDS] [MIN_SCORE] [MAX_SIZE] [JOBS]` | Run decomp-permuter on near matches |
+| `check_nonmatching.py [CASES]` | Compare readable `NON_MATCHING` C with original code's writes in an interpreter |
+| `land.py [FUNC...]` | Move matching drafts into `src/` and retest the containing file |
+| `rename.py NAMES.txt [--dry]` | Rename functions and globals from address/name pairs |
+| `fields.py LIST.txt [--dry]` | Rename struct members with clang-assisted type checking |
+| `tidy.py [FILE...]` | Keep C simplifications only when compiled instructions remain identical; run in WSL |
 
-`permute.py` finds C that compiles to the right bytes, not C anyone would write. Run `tidy.py` on its output, then
-rewrite what is left by hand. None of its `new_var` copies remain. A few odd shapes stay because no cleaner match was
-found: three `do { } while (0)` blocks. 18 functions still use `goto`: without it most did not
-match, and in the GTE loops, `TestHits`, `ReadCdFile` and `LoadStage` it looks deliberate. No m2c-style names (`temp_v0`, `arg0`, `sp10`) are left.
+The compiler-specific notes below explain why some exact-match C looks unusual. `permute.py` finds code that compiles to the right bytes, not necessarily code someone would write. Run `tidy.py` on its output, then rewrite carefully. No `new_var` copies remain. Three `do { } while (0)` blocks and 18 functions with `goto` remain because cleaner forms did not match; the GTE loops, `TestHits`, `ReadCdFile`, and `LoadStage` use deliberate jumps. No m2c names such as `temp_v0`, `arg0`, or `sp10` remain.
+
+## Compiler-specific notes
 
 ### Shapes that matter with this compiler
 
@@ -234,7 +261,7 @@ match, and in the GTE loops, `TestHits`, `ReadCdFile` and `LoadStage` it looks d
 - Source file names (`battle.c`, `hrbg.c`, ...) come from error strings in the game. The descriptive names in `src/` label unnamed code groups by what their functions do; they are not recovered original filenames. Their start addresses are recorded in `tekken.yaml`. A group may combine more than one original file.
 - GCC writes each file's strings and jump tables in function order, and aligns tables to 8 bytes from the start
   of the file's data. File boundaries here follow from that. They are consistent with the data, but one can still
-  be a few functions off, and a `code_*.c` may be more than one original file.
+  be a few functions off, and a descriptive source group may combine more than one original file.
 - A string shared by several functions lives in the first one. Until that one is in C, the others declare it `extern`.
 - 4 functions were almost certainly hand-written assembly (`addi`, empty delay slots GCC would fill). They are in C and match, but only
   because that C names the registers and uses inline assembly for single instructions, so it is not what Namco wrote:
@@ -245,7 +272,7 @@ match, and in the GTE loops, `TestHits`, `ReadCdFile` and `LoadStage` it looks d
 - `src/boot.c` is not GCC output. It matches Sony's MIPS C 2.11 at `-O2`, the compiler the PS1 BIOS was built with.
   `build.py` compiles the files in `MIPS_CC` with it and checks their strings against the original.
 
-## The boot program
+## Galaga boot program
 
 `galaga/` has its own `galaga.yaml`, `symbol_addrs.txt` and `src/`. `python3 build.py galaga --split` after editing the first two.
 `src/boot.c` and `src/libgpu.c` are the same source in both programs: `galaga/src/` only includes them.
