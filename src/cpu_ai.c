@@ -318,7 +318,7 @@ s32 CpuThink(void) {
         case 14:
         case 15:
             CPU->isGuarding = 1;
-            if (CpuAddStanding() != 0) {
+            if (CpuAddCrouching() != 0) {
                 lim = (CPU->skill + 1) * 10000 / 9;
                 if (CpuRoll() < lim) {
                     CPU->attackDelay = 0;
@@ -819,16 +819,16 @@ s32 IsForwardDash(CpuOption *option) {
     return move == 210 || move == 211 || move == 68;
 }
 
-s32 IsStanding(CpuOption *option) {
-    return (u32) (((u8) ((Motion *) option->motion)->stateFlags) - STANCE_STAND) < 2U;
-}
-
-s32 IsStandGuard(CpuOption *option) {
-    return ((u8) ((Motion *) option->motion)->stateFlags) == (STANCE_STAND | GUARD_STAND);
+s32 IsCrouching(CpuOption *option) {
+    return (u32) (((u8) ((Motion *) option->motion)->stateFlags) - STANCE_CROUCH) < 2U;
 }
 
 s32 IsCrouchGuard(CpuOption *option) {
     return ((u8) ((Motion *) option->motion)->stateFlags) == (STANCE_CROUCH | GUARD_CROUCH);
+}
+
+s32 IsStandGuard(CpuOption *option) {
+    return ((u8) ((Motion *) option->motion)->stateFlags) == (STANCE_STAND | GUARD_STAND);
 }
 
 s32 IsJump(CpuOption *option) {
@@ -898,7 +898,7 @@ s32 IsUsefulAttack(CpuOption *a) {
     s32 r = 0;
 
     if (v == -2 || (key & STATE_SPECIAL)
-        || ((key & 0xFF) - STANCE_STAND < 2U && ((u8) gCpuFoe->stateFlags == STANCE_CROUCH || (u8) gCpuFoe->stateFlags == (STANCE_CROUCH | GUARD_CROUCH)))
+        || ((key & 0xFF) - STANCE_CROUCH < 2U && ((u8) gCpuFoe->stateFlags == STANCE_STAND || (u8) gCpuFoe->stateFlags == (STANCE_STAND | GUARD_STAND)))
         || (k->hitStart != 0 && ((k->airStart == 0 && (key & STATE_GO)) || (!(key & STATE_BACK) && CanMoveHitFoe(k))))) {
         r = 1;
     }
@@ -1042,21 +1042,21 @@ s32 CpuAddGuards(void) {
     s32 state = (u8) gCpuSelf->stateFlags;
 
     switch ((u8) gCpuFoe->attackFlags) {
-    case STANCE_CROUCH | GUARD_CROUCH:
-        if ((u32) (state - STANCE_STAND) >= 2 && (rand() & 1)) {
-            CpuAddMoves(&IsCrouchGuard);
+    case STANCE_STAND | GUARD_STAND:
+        if ((u32) (state - STANCE_CROUCH) >= 2 && (rand() & 1)) {
+            CpuAddMoves(&IsStandGuard);
             CpuAddMoves(&IsBackDash);
         }
-        CpuAddMoves(&IsStanding);
-        break;
-    case STANCES_UP | GUARD_CROUCH:
-        CpuAddMoves(&IsCrouchGuard);
+        CpuAddMoves(&IsCrouching);
         break;
     case STANCES_UP | GUARD_STAND:
         CpuAddMoves(&IsStandGuard);
         break;
-    case STANCE_CROUCH:
-        CpuAddMoves(&IsStanding);
+    case STANCES_UP | GUARD_CROUCH:
+        CpuAddMoves(&IsCrouchGuard);
+        break;
+    case STANCE_STAND:
+        CpuAddMoves(&IsCrouching);
         break;
     }
     return gCpuPickCount - before;
@@ -1103,11 +1103,11 @@ s32 CpuAddFasterAttacks(void) {
     return gCpuPickCount - cpuPickCount;
 }
 
-s32 CpuAddStanding(void) {
+s32 CpuAddCrouching(void) {
     s32 cpuPickCount;
 
     cpuPickCount = gCpuPickCount;
-    CpuAddMoves((s32 *) &IsStanding);
+    CpuAddMoves((s32 *) &IsCrouching);
     return gCpuPickCount - cpuPickCount;
 }
 
@@ -1179,7 +1179,7 @@ s32 CpuAddAttacks(void) {
     if (gCpuFoeInfo.c != 0) {
         CpuAddFasterAttacks();
     } else if ((u32) gCpu->skillTable[0x16] <= CpuRoll() || (gCpuFoe->stateFlags & STANCE_DOWN)
-        || (u32) ((gCpuFoe->stateFlags & 0xFF) - STANCE_STAND) < 2 || CpuAddThrows() == 0) {
+        || (u32) ((gCpuFoe->stateFlags & 0xFF) - STANCE_CROUCH) < 2 || CpuAddThrows() == 0) {
         if ((gCpuFoe->stateFlags & STANCE_DOWN) && gCpuFoe->inAir == 0) {
             CpuAddMoves((s32 *) &CanOptionHitFoe);
             CpuAddMoves((s32 *) &IsSpecialState);
@@ -1229,7 +1229,7 @@ s32 CanMoveHitFoe(Motion *m) {
 s32 CanHitDownedFoe(s32 attackFlags) {
     s32 chance = (gCpu->skill + 1) * 10000 / 9;
 
-    if ((u32) CpuRoll() < (u32) chance ? (attackFlags & ATTACK_LOW) != 0 : (attackFlags & 0xFF) == (STANCES_UP | GUARD_STAND)) {
+    if ((u32) CpuRoll() < (u32) chance ? (attackFlags & ATTACK_LOW) != 0 : (attackFlags & 0xFF) == (STANCES_UP | GUARD_CROUCH)) {
         return 1;
     }
     return 0;

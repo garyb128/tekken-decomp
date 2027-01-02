@@ -11,13 +11,13 @@
  * Low byte of stateFlags and attackFlags. For a fighter it is the stance and guard; for an attack, the stances it
  * hits and the guards that stop it.
  */
-#define GUARD_STAND  0x01
-#define GUARD_CROUCH 0x02
-#define GUARDS       (GUARD_STAND | GUARD_CROUCH)
-#define STANCE_STAND  0x10
-#define STANCE_CROUCH 0x20
+#define GUARD_CROUCH 0x01
+#define GUARD_STAND  0x02
+#define GUARDS       (GUARD_CROUCH | GUARD_STAND)
+#define STANCE_CROUCH 0x10
+#define STANCE_STAND  0x20
 #define STANCE_DOWN   0x40
-#define STANCES_UP    (STANCE_STAND | STANCE_CROUCH)
+#define STANCES_UP    (STANCE_CROUCH | STANCE_STAND)
 /* In this stance and not lying down. The original reads damage and stateFlags as one word, so these were probably bitfields */
 #define HAS_STANCE(p, stance) ((*(s32 *) &(p)->damage & ((stance) | STANCE_DOWN) << 16) == (stance) << 16)
 
@@ -82,8 +82,8 @@ typedef struct {
     /* 0x10 */ u16 downAngle, p12;
     /* 0x14 */ s32 downKnockback;
     /* 0x18 */ s32 guardKnockback;
-    /* 0x1C */ s16 crouchHit, crouchHitBack, crouchCounter, crouchGuard;
-    /* 0x24 */ s16 hit, hitBack, counter, guard;
+    /* 0x1C */ s16 hit, hitBack, counter, guard;
+    /* 0x24 */ s16 crouchHit, crouchHitBack, crouchCounter, crouchGuard;
     /* 0x2C */ s16 downHit;
 } HitReaction;
 

@@ -158,7 +158,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 2:
         r = 0;
-        if ((u32) p->a >= gFightDistance && b->inAir == 0 && HAS_STANCE(b, STANCE_CROUCH) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs < 0x1555) {
+        if ((u32) p->a >= gFightDistance && b->inAir == 0 && HAS_STANCE(b, STANCE_STAND) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs < 0x1555) {
             if (b->frame > b->motion->hitEnd) {
                 r = 1;
             } else {
@@ -168,7 +168,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 3:
         r = 0;
-        if ((u32) p->a >= gFightDistance && b->inAir == 0 && HAS_STANCE(b, STANCE_CROUCH) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs >= 0x7000) {
+        if ((u32) p->a >= gFightDistance && b->inAir == 0 && HAS_STANCE(b, STANCE_STAND) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs >= 0x7000) {
             if (b->frame > b->motion->hitEnd) {
                 r = 1;
             } else {
@@ -178,7 +178,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 4:
         r = 0;
-        if ((u32) p->a >= gFightDistance && b->inAir == 0 && HAS_STANCE(b, STANCE_STAND) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs < 0x1555) {
+        if ((u32) p->a >= gFightDistance && b->inAir == 0 && HAS_STANCE(b, STANCE_CROUCH) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs < 0x1555) {
             if (b->frame > b->motion->hitEnd) {
                 r = 1;
             } else {
@@ -188,7 +188,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 5:
         r = 0;
-        if ((u32) p->a >= gFightDistance && b->inAir == 0 && HAS_STANCE(b, STANCE_STAND) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs >= 0x6AAB) {
+        if ((u32) p->a >= gFightDistance && b->inAir == 0 && HAS_STANCE(b, STANCE_CROUCH) && a->foeAngleAbs < 0x1555 && b->foeAngleAbs >= 0x6AAB) {
             if (b->frame > b->motion->hitEnd) {
                 r = 1;
             } else {
@@ -198,7 +198,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 6:
         r = 0;
-        if ((u32) p->a < gFightDistance || b->inAir != 0 || a->foeAngleAbs >= 0x1555 || b->foeAngleAbs >= 0x1555 || (b->stateFlags & (STANCE_CROUCH | STANCE_DOWN))) {
+        if ((u32) p->a < gFightDistance || b->inAir != 0 || a->foeAngleAbs >= 0x1555 || b->foeAngleAbs >= 0x1555 || (b->stateFlags & (STANCE_STAND | STANCE_DOWN))) {
             goto one;
         }
         break;
@@ -277,7 +277,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
     case 16:
         r = 0;
         if (b->damage != 0) {
-            if ((b->stateFlags & STANCE_CROUCH) != 0) {
+            if ((b->stateFlags & STANCE_STAND) != 0) {
                 r = 1;
             } else {
                 r = 0;
@@ -287,7 +287,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
     case 17:
         r = 0;
         if (b->damage != 0) {
-            if ((b->stateFlags & STANCE_STAND) != 0) {
+            if ((b->stateFlags & STANCE_CROUCH) != 0) {
                 r = 1;
             } else {
                 r = 0;
@@ -318,7 +318,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
     case 21:
     case 22:
     case 23:
-        r = b->stateFlags & GUARD_STAND;
+        r = b->stateFlags & GUARD_CROUCH;
         break;
     case 24:
         if ((b->stateFlags & GUARDS) == 0) {
@@ -372,7 +372,7 @@ s32 CheckCancelCondition(Rule *p, Fighter *a, Fighter *b) {
         break;
     case 32:
         r = 0;
-        if (b->damage != 0 && (b->stateFlags & STANCE_CROUCH) && b->motion->hitEnd >= b->frame) {
+        if (b->damage != 0 && (b->stateFlags & STANCE_STAND) && b->motion->hitEnd >= b->frame) {
             if (gFightDistance < 0x700) {
                 r = 1;
             } else {

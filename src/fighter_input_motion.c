@@ -738,15 +738,15 @@ void ChooseHitReaction(Fi *p, Fi *q) {
         p->juggleCount = 0;
         p->airVelY = 0;
         p->airVelBack = 0;
-        if (p->stateFlags & STANCE_CROUCH) {
-            k = p->reaction->crouchGuard;
+        if (p->stateFlags & STANCE_STAND) {
+            k = p->reaction->guard;
         check:
             if (k == 1) {
                 goto same;
             }
             goto other;
         }
-        k = p->reaction->guard;
+        k = p->reaction->crouchGuard;
         goto check;
     } else {
         p->mashLeft = GetHitMash(p, q);
@@ -780,7 +780,7 @@ void ChooseHitReaction(Fi *p, Fi *q) {
         p->juggleCount = 0;
         p->airVelY = 0;
         p->airVelBack = 0;
-                k = p->stateFlags & STANCE_CROUCH ? p->reaction->crouchCounter : p->reaction->counter;
+                k = p->stateFlags & STANCE_STAND ? p->reaction->counter : p->reaction->crouchCounter;
         goto check;
             } else {
                 p->nextShift = 0x18;
@@ -790,7 +790,7 @@ void ChooseHitReaction(Fi *p, Fi *q) {
         p->juggleCount = 0;
         p->airVelY = 0;
         p->airVelBack = 0;
-                k = p->stateFlags & STANCE_CROUCH ? p->reaction->crouchHit : p->reaction->hit;
+                k = p->stateFlags & STANCE_STAND ? p->reaction->hit : p->reaction->crouchHit;
         goto check;
             }
         } else {
@@ -801,11 +801,11 @@ void ChooseHitReaction(Fi *p, Fi *q) {
         p->juggleCount = 0;
         p->airVelY = 0;
         p->airVelBack = 0;
-            if (p->stateFlags & STANCE_CROUCH) {
-                k = p->reaction->crouchHitBack;
+            if (p->stateFlags & STANCE_STAND) {
+                k = p->reaction->hitBack;
                 goto check;
             }
-            k = p->reaction->hitBack;
+            k = p->reaction->crouchHitBack;
         if (k != 1) {
                 goto other;
             }
